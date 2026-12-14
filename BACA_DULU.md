@@ -1,4 +1,4 @@
-# Virtual Lab: Eksoplanet — versi 2.15.1 (14 Des 2026)
+# Virtual Lab: Eksoplanet — versi 2.15.2 (14 Des 2026)
 
 **Pembuat:** Muhamad Ruslanudin, Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. © 2026, kode berlisensi MIT (lihat `LICENSE`).
 
@@ -6,6 +6,9 @@
 
 **Pengungkapan penggunaan AI:** Kode aplikasi dikembangkan dengan bantuan asisten AI (Claude, Anthropic); seluruh isi telah diperiksa dan menjadi tanggung jawab penulis.
 
+
+Perubahan 2.15.2 (perbaikan):
+- Suntingan kaki halaman oleh penulis langsung di GitHub (lisensi p5.js dan KaTeX tidak lagi ditulis di kaki halaman; tetap tercantum di BACA_DULU dan folder vendor/) tidak tampil karena VERSI di sw.js belum dinaikkan, sehingga peramban terus memakai salinan lama. VERSI dinaikkan; titik pemisah sisa di akhir baris dihapus. Catatan: setiap mengubah berkas, naikkan juga VERSI di sw.js.
 
 Perubahan 2.15.1 (DOI):
 - DOI Zenodo rilis v2.15: https://doi.org/10.5281/zenodo.25200670. Dipasang di cara mengutip (kaki halaman, README, BACA_DULU), lencana DOI di README, dan kolom doi di CITATION.cff. Aplikasi tidak berubah; kutipan tetap merujuk Versi 2.15 yang diarsipkan Zenodo.
