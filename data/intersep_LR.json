@@ -1,0 +1,32 @@
+{
+ "intersep": -3.1301329519698444,
+ "fitur": [
+  "koi_period",
+  "koi_depth",
+  "koi_duration",
+  "koi_prad",
+  "koi_model_snr",
+  "koi_impact",
+  "koi_teq",
+  "koi_steff",
+  "koi_srad",
+  "koi_slogg"
+ ],
+ "beta": [
+  -1.5038284439642247,
+  -7.746257637351535,
+  -0.7455198822293221,
+  -1.2921010117282938,
+  0.4788890992149424,
+  -4.6530130178215074,
+  -2.549383458447278,
+  -0.13943947693493738,
+  -4.317246008016412,
+  -1.3491711059817293
+ ],
+ "cek": {
+  "selisih_beta_maks": 2.220446049250313e-16,
+  "selisih_logit_maks": 2.842170943040401e-14
+ },
+ "sumber": "LR kanonik K10 W1 Bab 4 (04_grey_zone_RM3.py, langkah 8), dilatih ulang identik"
+}

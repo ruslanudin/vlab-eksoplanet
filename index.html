@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Lab: Eksoplanet</title>
+<meta name="claude:search" content="Laboratorium virtual transit eksoplanet berbahasa Indonesia: simulator bintang dan planet 2D dan 3D dengan kurva cahaya berderau setara Kepler, lab analisis masalah invers (χ², auto-fit Nelder–Mead, inversi Seager–Mallén-Ornelas, peta degenerasi), peta 9.564 KOI Kepler dengan skor model machine learning dan SHAP, tab Python di peramban, dan teori bernomor. Bertema langit malam.">
+<meta name="description" content="Laboratorium virtual kurva cahaya transit eksoplanet: simulator, analisis data, peta KOI Kepler dengan machine learning, dan Python di peramban.">
+<meta name="author" content="Muhamad Ruslanudin">
+<meta name="theme-color" content="#060914">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/ikon-192.png">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/gaya.css">
+</head>
+<body>
+<header class="pahlawan">
+  <canvas id="latar-bintang" aria-hidden="true"></canvas>
+  <div class="isi-pahlawan">
+    <div class="merek">
+      <img src="ikon/ikon-192.png" alt="" width="44" height="44">
+      <div>
+        <p class="pra">Virtual Lab</p>
+        <h1>Eksoplanet</h1>
+      </div>
+    </div>
+    <p class="slogan">Simulasi dan analisis kurva cahaya transit: dari geometri cakram bintang, data berderau ala Kepler, sampai keputusan model <i>machine learning</i> pada 9.564 objek Kepler.</p>
+    <ul class="statistik">
+      <li><b>9.564</b><span>KOI Kepler (NASA, 2026)</span></li>
+      <li><b>4 model</b><span>RF, XGBoost, LR, SVM + SHAP</span></li>
+      <li><b>≤ 2,4 ppm</b><span>selisih vs Mandel–Agol</span></li>
+      <li><b>Offline</b><span>PWA, jalan di HP</span></li>
+    </ul>
+  </div>
+</header>
+
+<nav class="tab" id="nav-tab" aria-label="Bagian aplikasi">
+  <button data-tab="simulator" class="aktif">Simulator</button>
+  <button data-tab="analisis">Lab Analisis</button>
+  <button data-tab="peta">Peta KOI &amp; ML</button>
+  <button data-tab="tantangan">Tantangan</button>
+  <button data-tab="dapur">Dapur Python</button>
+  <button data-tab="teori">Teori</button>
+  <div class="alat-nav">
+    <button id="tbl-tema" aria-pressed="false" title="Tema terang agar jelas di proyektor kelas (pintasan: T)">☀ Proyektor</button>
+    <button id="tbl-kelas" aria-pressed="false" title="Huruf besar dan layar penuh (pintasan: K)">⛶ Mode kelas</button>
+    <button id="tbl-bagikan" title="Salin tautan dengan parameter saat ini">Bagikan</button>
+  </div>
+</nav>
+
+<main>
+<!-- ================= SIMULATOR ================= -->
+<section class="halaman tampil" id="hal-simulator">
+  <div class="tata-sim">
+    <div class="kolom-visual">
+      <div class="panel visual">
+        <div class="kepala-panel">
+          <div class="saklar" role="group" aria-label="Mode tampilan">
+            <button id="mode-2d" class="aktif" aria-pressed="true">Tampak dari Bumi</button>
+            <button id="mode-3d" aria-pressed="false">Orbit 3D</button>
+          </div>
+          <span id="status" class="status penuh">Transit penuh</span>
+        </div>
+        <div class="kanvas" id="kanvas-langit" role="img" aria-label="Animasi planet melintas di depan cakram bintang, dilihat dari Bumi"></div>
+        <div class="kanvas" id="kanvas-3d" role="img" aria-label="Orbit planet dalam tiga dimensi" hidden><p class="catatan-3d" id="catatan-3d">Seret untuk memutar, cubit atau gulir untuk zoom.</p></div>
+        <div class="kontrol-anim">
+          <button id="tbl-jalan" class="ikon" title="Jeda/jalan (pintasan: Spasi)" aria-label="Jeda animasi">❚❚</button>
+          <input type="range" id="kecepatan" min="0.1" max="3" step="0.1" value="1" aria-label="Kecepatan animasi">
+          <button id="tbl-reset-kamera" hidden>Lihat dari Bumi</button>
+          <span class="mono redup" id="info-waktu"></span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="kepala-panel">
+          <h2>Kurva cahaya</h2>
+          <div class="baris kecil">
+            <label class="cek"><input type="checkbox" id="tampil-data" checked> Data observasi</label>
+            <button id="tbl-acak">Acak derau</button>
+            <button id="tbl-bekukan">Bandingkan</button>
+            <button id="tbl-hapus-banding">Hapus</button>
+            <button id="tbl-png" title="Unduh grafik kurva cahaya sebagai gambar PNG">⤓ PNG</button>
+            <button id="tbl-csv" title="Unduh data model, observasi, dan bin sebagai CSV">⤓ CSV</button>
+          </div>
+        </div>
+        <div class="kanvas" id="kanvas-kurva" role="img" aria-label="Grafik kurva cahaya: perubahan fluks bintang terhadap waktu dari tengah transit"></div>
+      </div>
+      <div class="kpi" id="angka"></div>
+    </div>
+
+    <aside class="kolom-kontrol">
+      <div class="grup-bungkus">
+      <a class="tanya" href="#" data-ke-tab="teori" data-ke="teori-2" title="Teori: parameter tumbukan dan grazing" aria-label="Buka teori geometri transit">?</a>
+      <details class="panel grup" open>
+        <summary>Geometri transit</summary>
+        <div class="penggeser" id="pg-geometri"></div>
+      </details>
+      </div>
+      <div class="grup-bungkus">
+      <a class="tanya" href="#" data-ke-tab="teori" data-ke="teori-4" title="Teori: limb darkening dan densitas bintang" aria-label="Buka teori bintang dan limb darkening">?</a>
+      <details class="panel grup" open>
+        <summary>Bintang</summary>
+        <div class="penggeser" id="pg-bintang"></div>
+        <label class="cek"><input type="checkbox" id="ld-otomatis" checked> Limb darkening otomatis dari T<sub>eff</sub></label>
+        <div class="penggeser" id="pg-ld"></div>
+        <label class="cek"><input type="checkbox" id="kunci-rho"> Kunci densitas bintang (a/R⋆ dari P, Pers. 2.6)</label>
+        <div class="penggeser" id="pg-rho" hidden></div>
+      </details>
+      </div>
+      <div class="grup-bungkus">
+      <a class="tanya" href="#" data-ke-tab="teori" data-ke="teori-7" title="Teori: SNR dan CDPP" aria-label="Buka teori deteksi dan SNR">?</a>
+      <details class="panel grup" open>
+        <summary>Observasi ala Kepler</summary>
+        <div class="penggeser" id="pg-obs"></div>
+        <p class="catatan">CDPP (<i>Combined Differential Photometric Precision</i>) adalah derau fotometri dalam jendela 6,5 jam. Bintang terang sekitar 20–40 ppm, bintang redup lebih dari 100 ppm. Ambang deteksi Kepler 7,1σ (Christiansen dkk., 2012; Jenkins dkk., 2010).</p>
+      </details>
+      </div>
+      <div class="panel info-koi" id="info-koi"></div>
+      <div class="panel">
+        <div class="baris">
+          <a class="tombol" id="tbl-colab" href="https://colab.research.google.com/" target="_blank" rel="noopener">Buka Google Colab</a>
+          <button id="tbl-salin-py">Salin parameter ke Python</button>
+        </div>
+        <p class="catatan">Notebook pasangan, sinkron dengan versi ini: <a href="https://colab.research.google.com/github/ruslanudin/vlab-eksoplanet/blob/main/Toolkit_Transit_Colab.ipynb" target="_blank" rel="noopener"><b>Buka di Google Colab</b></a> atau unduh <a href="Toolkit_Transit_Colab.ipynb" download>Toolkit_Transit_Colab.ipynb</a>. Bagian 7 notebook (skor model dan SHAP) mengunduh <a href="data/koi_peta.csv" download>koi_peta.csv</a> dan <a href="data/koi_kandidat_ml.csv" download>koi_kandidat_ml.csv</a> otomatis dari situs ini.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= LAB ANALISIS ================= -->
+<section class="halaman" id="hal-analisis">
+  <div class="judul-bagian">
+    <h2>Lab Analisis: memecahkan masalah invers</h2>
+    <p>Di simulator, parameter menghasilkan kurva. Di sini sebaliknya: Anda diberi data transit misterius yang berderau, lalu harus menemukan k, b, dan a/R⋆ yang paling cocok, persis seperti yang dikerjakan astronom pada data Kepler.</p>
+  </div>
+  <div class="tata-sim">
+    <div class="kolom-visual">
+      <div class="panel">
+        <div class="kepala-panel"><h2 id="judul-misteri">Data misteri</h2><span class="mono redup" id="info-misteri"></span></div>
+        <div class="kanvas" id="kanvas-analisis" role="img" aria-label="Grafik data transit misteri dan kurva model yang dicocokkan"></div>
+      </div>
+      <div class="panel">
+        <div class="kepala-panel"><h2>Peta χ²: degenerasi b dan a/R⋆</h2>
+          <button id="tbl-peta-chi">Hitung peta</button></div>
+        <div class="kanvas" id="kanvas-chi" role="img" aria-label="Peta delta chi-kuadrat untuk parameter tumbukan b dan a per R bintang"></div>
+        <p class="catatan" id="ket-chi">Peta Δχ² untuk k tetap pada nilai cocokan terbaik. Kontur menandai wilayah kepercayaan 1σ, 2σ, dan 3σ (Δχ² = 2,30; 6,18; 11,83 untuk dua parameter). Lembah yang memanjang menunjukkan bahwa b dan a/R⋆ saling menggantikan: keduanya bisa diubah bersama tanpa banyak mengubah bentuk kurva. Ambang Δχ² mengikuti Avni (1976).</p>
+      </div>
+    </div>
+    <aside class="kolom-kontrol">
+      <div class="panel">
+        <h3>1. Pilih data</h3>
+        <div class="baris">
+          <select id="tingkat" class="tombol" aria-label="Tingkat kesulitan data misteri">
+            <option value="mudah">Mudah (Jupiter panas, bintang terang)</option>
+            <option value="sedang" selected>Sedang (Neptunus, derau sedang)</option>
+            <option value="sulit">Sulit (planet kecil, bintang redup)</option>
+          </select>
+          <button class="utama" id="tbl-misteri">Misteri baru</button>
+        </div>
+        <p class="catatan">Diketahui: periode P, T<sub>eff</sub> bintang (limb darkening dari T<sub>eff</sub>), dan derau tiap titik data.</p>
+      </div>
+      <div class="panel">
+        <h3>2. Cocokkan model</h3>
+        <div class="penggeser" id="pg-fit"></div>
+        <div class="kpi kecil" id="angka-fit"></div>
+        <div class="baris">
+          <button class="utama" id="tbl-autofit">Auto-fit (Nelder–Mead)</button>
+          <button id="tbl-ungkap">Ungkap jawaban</button>
+        </div>
+        <p class="catatan" id="ket-fit"></p>
+      </div>
+      <div class="panel">
+        <h3>3. Inversi analitik Seager–Mallén-Ornelas (2003)</h3>
+        <p class="catatan">Masukkan besaran yang dibaca dari kurva: kedalaman ΔF, durasi total t<sub>T</sub> (kontak I–IV), dan durasi dasar datar t<sub>F</sub> (kontak II–III). Nilai awal diisi dari model cocokan Anda.</p>
+        <div class="isian">
+          <label><span>ΔF (ppm)</span><input type="number" id="inv-dF" step="any"></label>
+          <label><span>t<sub>T</sub> (jam)</span><input type="number" id="inv-tT" step="any"></label>
+          <label><span>t<sub>F</sub> (jam)</span><input type="number" id="inv-tF" step="any"></label>
+        </div>
+        <div class="baris"><button id="tbl-isi-inv">Isi dari model</button><button class="utama" id="tbl-inversi">Hitung inversi</button></div>
+        <div id="hasil-inv"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= PETA KOI & ML ================= -->
+<section class="halaman" id="hal-peta">
+  <div class="judul-bagian">
+    <h2>Peta KOI &amp; machine learning</h2>
+    <p>Setiap titik adalah satu KOI (<i>Kepler Objects of Interest</i>) dari NASA Exoplanet Archive. Klik sebuah titik untuk melihat parameternya. Untuk kandidat, ditampilkan skor empat model dari Bab 4 tesis, yaitu Random Forest (RF; Breiman, 2001), XGBoost (<i>eXtreme Gradient Boosting</i>; Chen &amp; Guestrin, 2016), Logistic Regression (LR), dan Support Vector Machine (SVM), serta alasan tiap model menurut SHAP (<i>SHapley Additive exPlanations</i>; Lundberg &amp; Lee, 2017): Random Forest dan XGBoost dengan TreeSHAP, Logistic Regression dengan kontribusi linear. SVM tidak punya atribusi di Bab 4.</p>
+    <p class="kotak-grey"><b>Apa itu grey zone?</b> Setiap kandidat dinilai empat model. Model memberi suara "planet" bila skornya ≥ 0,5. Kandidat dengan suara terbelah 2 lawan 2 disebut grey zone (penanda belah ketupat ◆): keempat model tidak sepakat tentang kandidat ini. Definisi, persamaan, dan hasil Bab 4 ada di <a href="#" data-ke-tab="teori" data-ke="teori-grey">Teori, bagian 8</a>. Skor bukan validasi planet; lihat <a href="#" data-ke-tab="teori" data-ke="teori-batasan">batasan model</a>.</p>
+  </div>
+  <div class="sorotan" id="sorotan"></div>
+  <div class="tata-sim">
+    <div class="kolom-visual">
+      <div class="panel">
+        <div class="kepala-panel">
+          <div class="legenda" id="legenda-peta"></div>
+          <input type="search" id="cari-koi" placeholder="Cari: K00087.01 atau Kepler-22 b" aria-label="Cari KOI">
+        </div>
+        <div class="kanvas" id="kanvas-peta" role="img" aria-label="Diagram sebar periode orbit terhadap radius planet untuk 9.564 KOI"><p class="memuat" id="memuat-peta">Memuat 9.564 KOI…</p></div>
+        <p class="catatan" id="sumber-peta"></p>
+      </div>
+    </div>
+    <aside class="kolom-kontrol">
+      <div class="panel" id="detail-koi"><p class="catatan">Pilih titik di peta, atau salah satu sorotan di atas.</p></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= TANTANGAN ================= -->
+<section class="halaman" id="hal-tantangan">
+  <div class="judul-bagian">
+    <h2>Tantangan</h2>
+    <p>Kerjakan dengan menggeser parameter di tab Simulator. Kartu berubah hijau saat syaratnya terpenuhi, lalu penjelasannya terbuka otomatis. Tombol Penjelasan membukanya kapan saja, tetapi isinya memuat jawaban, jadi sebaiknya dicoba dulu. Kemajuan tersimpan di perangkat ini.</p>
+  </div>
+  <div class="kartu-grid" id="daftar-tantangan"></div>
+</section>
+
+<!-- ================= DAPUR PYTHON ================= -->
+<section class="halaman" id="hal-dapur">
+  <div class="judul-bagian">
+    <h2>Dapur Python</h2>
+    <p>Kode Python berjalan langsung di peramban memakai Pyodide (Python versi WebAssembly). Unduhan pertama sekitar 15 MB, setelah itu tersimpan dan bisa dipakai offline. Fungsi <code>fluks()</code> di <code>transit.py</code> sama persis dengan mesin simulator.</p>
+  </div>
+  <div class="tata-sim">
+    <div class="kolom-visual panel">
+      <div class="baris">
+        <button class="utama" id="tbl-muat-py">Muat Python</button>
+        <select id="contoh-kode" class="tombol" aria-label="Pilih contoh kode Python"></select>
+      </div>
+      <div class="bilah"><i id="bilah-py"></i></div>
+      <p class="catatan" id="status-py">Python belum dimuat.</p>
+      <textarea id="kode" spellcheck="false" aria-label="Kode Python"></textarea>
+      <div class="baris">
+        <button class="utama" id="tbl-jalankan" disabled>Jalankan ▸</button>
+        <button id="tbl-ambil-param">Ambil parameter simulator</button>
+        <button id="tbl-reset-kode">Kembalikan kode</button>
+        <button id="tbl-lihat-transit">Lihat transit.py</button>
+      </div>
+    </div>
+    <div class="kolom-kontrol panel">
+      <h3>Keluaran</h3>
+      <pre id="keluaran"></pre>
+      <div class="kanvas" id="kanvas-py" role="img" aria-label="Grafik keluaran kode Python"></div>
+      <p class="catatan">Garis putus putih = JavaScript (simulator). Garis berwarna = hasil Python.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEORI ================= -->
+<section class="halaman" id="hal-teori">
+  <div class="tata-teori">
+  <nav class="daftar-isi" id="daftar-isi" aria-label="Daftar isi Teori"></nav>
+  <div class="teori">
+    <div class="judul-bagian">
+      <h2>Teori singkat</h2>
+      <p>Nomor persamaan mengikuti Bab 2 tesis. Setiap besaran yang tampil di simulator dihitung dengan persamaan di bawah ini.</p>
+    </div>
+    <h3 id="teori-0">Pengantar: apa itu eksoplanet?</h3>
+    <p><b>Eksoplanet</b>, atau planet ekstrasurya, adalah planet yang mengorbit bintang lain di luar Tata Surya. Definisi kerjanya dirumuskan oleh IAU (<i>International Astronomical Union</i>, Persatuan Astronomi Internasional) melalui Komisi F2 "Exoplanets and the Solar System" dan terakhir diperbarui pada Agustus 2018 (Lecavelier des Etangs &amp; Lissauer, 2022). Menurut definisi itu, sebuah objek disebut eksoplanet bila memenuhi tiga syarat berikut.</p>
+    <ol class="daftar-teori">
+      <li><b>Batas massa atas.</b> Massa sejatinya di bawah batas fusi termonuklir deuterium, yang saat ini dihitung sekitar 13 kali massa Jupiter (13 M<sub>J</sub>) untuk objek dengan metalisitas seperti Matahari. <i>Massa sejati</i> adalah massa sebenarnya, bukan massa minimum (M sin i) yang diperoleh metode kecepatan radial bila inklinasi orbit tidak diketahui. <i>Deuterium</i> adalah isotop hidrogen berat; objek di atas batas ini cukup panas di intinya untuk memfusikan deuterium dan tergolong <i>katai cokelat</i>, yaitu objek yang lebih berat dari planet tetapi terlalu ringan untuk menjadi bintang. <i>Metalisitas</i> adalah kelimpahan unsur yang lebih berat daripada helium; batas 13 M<sub>J</sub> sedikit bergeser bila metalisitasnya berbeda (Lecavelier des Etangs &amp; Lissauer, 2022).</li>
+      <li><b>Objek pusat dan rasio massa.</b> Objek itu mengorbit bintang, katai cokelat, atau sisa bintang (misalnya bintang neutron). Selain itu, massanya harus jauh lebih kecil daripada massa objek pusat, yaitu di bawah batas kestabilan titik Lagrange L<sub>4</sub>/L<sub>5</sub>, apa pun cara terbentuknya:</li>
+    </ol>
+    <div class="rumus" data-tex="\frac{M}{M_{\mathrm{pusat}}} < \frac{2}{25+\sqrt{621}} \approx \frac{1}{25}"></div>
+    <p class="sumber">Sumber: Lecavelier des Etangs &amp; Lissauer (2022); batas kestabilan dari masalah tiga benda terbatas (Danby, 1988, dalam Lecavelier des Etangs &amp; Lissauer, 2022; Murray &amp; Dermott, 1999).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="M"></span><span>massa sejati objek yang diperiksa (calon planet)</span></li>
+      <li><span class="tx" data-tex="M_{\mathrm{pusat}}"></span><span>massa objek pusat yang diorbitnya (bintang, katai cokelat, atau sisa bintang)</span></li>
+      <li><span class="tx" data-tex="2/(25+\sqrt{621})"></span><span>batas rasio massa agar titik Lagrange L<sub>4</sub> dan L<sub>5</sub> stabil, bernilai 0,0401</span></li>
+      <li><span class="tx" data-tex="\approx 1/25"></span><span>pembulatannya: massa objek harus kurang dari sekitar 4% massa objek pusat</span></li>
+    </ul>
+    <p><b>Apa itu titik Lagrange L<sub>4</sub>/L<sub>5</sub>?</b> Dalam sistem dua benda yang saling mengorbit, misalnya bintang dan planet, terdapat lima titik tempat benda ketiga yang sangat kecil dapat tetap diam relatif terhadap keduanya. Titik-titik ini disebut titik Lagrange L<sub>1</sub> sampai L<sub>5</sub>. Titik L<sub>4</sub> dan L<sub>5</sub> terletak 60° di depan dan 60° di belakang benda kedua pada orbitnya, sehingga masing-masing membentuk segitiga sama sisi dengan kedua benda. Karena itu keduanya disebut titik Lagrange segitiga. Contoh yang dikenal adalah asteroid Troya yang berkumpul di sekitar L<sub>4</sub> dan L<sub>5</sub> Jupiter (Murray &amp; Dermott, 1999).</p>
+    <p>Kedua titik ini sebenarnya puncak energi potensial, tetapi gaya Coriolis membuatnya stabil: benda kecil yang sedikit tergeser hanya berayun (berlibrasi) di sekitarnya. Kestabilan ini hanya berlaku bila rasio massa benda kedua terhadap benda pusat lebih kecil dari 2/(25 + √621) ≈ 1/25 (Lecavelier des Etangs &amp; Lissauer, 2022). Angka itu adalah akar yang lebih kecil dari persamaan q² − 25q + 1 = 0, yang diperoleh dari syarat kestabilan 27μ(1 − μ) &lt; 1 dengan μ = M/(M + M<sub>pusat</sub>) dan q = M/M<sub>pusat</sub> (Murray &amp; Dermott, 1999).</p>
+    <p>Makna fisisnya: di bawah batas ini, objek pusat cukup dominan sehingga objek kecil dapat dianggap mengorbit pusat yang hampir diam dan mampu membersihkan lingkungan orbitnya. Di atas batas ini, kedua objek lebih tepat dipandang sebagai pasangan yang saling mengorbit, seperti bintang ganda. Pada objek yang sudah dikenal terdapat celah lebar antara kedua kelompok itu, kira-kira pada rasio massa 1/100 sampai 1/10, dan batas 1/25 jatuh di tengah celah tersebut (Lecavelier des Etangs &amp; Lissauer, 2022).</p>
+    <ol class="daftar-teori" start="3">
+      <li><b>Batas massa bawah.</b> Massa atau ukuran minimumnya sama dengan syarat planet di Tata Surya: cukup besar agar gravitasinya sendiri mengalahkan kekakuan bahannya (sehingga bentuknya membulat) dan mampu membersihkan lingkungan orbitnya, artinya menjadi benda yang dominan secara gravitasi di sepanjang orbitnya (Lecavelier des Etangs &amp; Lissauer, 2022).</li>
+    </ol>
+    <p><b>Sejarah singkat.</b> Eksoplanet pertama yang dikonfirmasi justru mengorbit sebuah pulsar, PSR B1257+12 (Wolszczan &amp; Frail, 1992). Planet pertama di sekitar bintang mirip Matahari, 51 Pegasi b, ditemukan oleh Mayor dan Queloz (1995) dengan metode kecepatan radial. Penemuan ini mendapat Hadiah Nobel Fisika 2019. Misi Kepler milik NASA (2009–2018) kemudian memantau sekitar 150.000 bintang secara terus-menerus untuk mencari transit (Borucki dkk., 2010). Pada September 2025, NASA mencatat lebih dari 6.000 eksoplanet terkonfirmasi, dan sebagian besar ditemukan dengan metode transit yang disimulasikan dalam aplikasi ini.</p>
+    <p><b>KOI.</b> Dalam katalog Kepler, setiap sinyal mirip transit yang layak diperiksa disebut KOI (<i>Kepler Object of Interest</i>). Setelah melalui proses <i>vetting</i> (pemeriksaan), tiap KOI diberi disposisi CONFIRMED (planet terkonfirmasi), FALSE POSITIVE (bukan planet, misalnya bintang ganda gerhana), atau CANDIDATE (belum diputuskan). Data tesis ini berisi 2.748 CONFIRMED, 4.839 FALSE POSITIVE, dan 1.977 CANDIDATE (NASA Exoplanet Archive, 2 Desember 2026); semuanya dapat dijelajahi di tab Peta KOI &amp; ML.</p>
+
+    <h3 id="teori-1">1. Transit dan kedalaman transit</h3>
+    <p><b>Transit</b> adalah peristiwa ketika sebuah planet lewat di depan bintang induknya dilihat dari pengamat, sehingga planet menutupi sebagian kecil cakram bintang dan kecerlangan bintang turun untuk sementara. Transit hanya dapat teramati bila bidang orbit planet hampir sejajar dengan garis pandang (Winn, 2010). Grafik kecerlangan (fluks) bintang terhadap waktu disebut <b>kurva cahaya</b> (<i>light curve</i>). Fluks biasanya dinormalkan sehingga bernilai 1 di luar transit.</p>
+    <p><b>Kedalaman transit</b> adalah besarnya penurunan fluks relatif selama transit dibandingkan dengan fluks di luar transit. Jika kecerlangan cakram bintang dianggap seragam dan seluruh cakram planet berada di dalam cakram bintang, fraksi cahaya yang terhalang sama dengan perbandingan luas cakram planet (πR<sub>p</sub>²) terhadap luas cakram bintang (πR⋆²) (Seager &amp; Mallén-Ornelas, 2003):</p>
+    <div class="rumus" data-tex="\delta \approx k^2 = \left(\frac{R_p}{R_\star}\right)^2" data-no="2.1"></div>
+    <p class="sumber">Sumber: Seager &amp; Mallén-Ornelas (2003); Winn (2010).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="\delta"></span><span>kedalaman transit, tanpa satuan; biasa ditulis dalam persen atau ppm (<i>parts per million</i>, 1 ppm = 10⁻⁶)</span></li>
+      <li><span class="tx" data-tex="k"></span><span>rasio radius planet terhadap radius bintang</span></li>
+      <li><span class="tx" data-tex="R_p"></span><span>radius planet</span></li>
+      <li><span class="tx" data-tex="R_\star"></span><span>radius bintang induk</span></li>
+    </ul>
+    <p>Tanda ≈ dipakai karena bintang nyata lebih terang di pusat daripada di tepi (limb darkening, bagian 4), sehingga kedalaman sebenarnya sedikit berbeda dari k². Contohnya, Jupiter di depan Matahari (k ≈ 0,1) memberi δ ≈ 1%, sedangkan Bumi (k ≈ 0,0092) hanya sekitar 84 ppm.</p>
+    <p>Karena k = R<sub>p</sub>/R⋆, radius planet dalam satuan radius Bumi dapat dihitung dari k dan radius bintang:</p>
+    <div class="rumus" data-tex="\frac{R_p}{R_\oplus} \approx 109{,}2\; k \,\frac{R_\star}{R_\odot}" data-no="2.10"></div>
+    <p class="sumber">Sumber: turunan langsung dari definisi k (Winn, 2010). Faktor 109,2 = R⊙/R⊕ sama dengan yang dipakai katalog KOI (median koi_prad/(koi_ror × koi_srad) = 109,20 pada 9.201 KOI), setara dengan R⊙ = 695.700 km (nilai nominal IAU 2015; Prša dkk., 2016) dibagi radius rata-rata Bumi 6.371 km.</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="R_\oplus"></span><span>radius Bumi</span></li>
+      <li><span class="tx" data-tex="R_\odot"></span><span>radius Matahari</span></li>
+      <li><span class="tx" data-tex="R_\star/R_\odot"></span><span>radius bintang dalam satuan radius Matahari (kolom koi_srad pada katalog KOI)</span></li>
+    </ul>
+
+    <h3 id="teori-2">2. Parameter tumbukan, titik kontak, dan transit grazing</h3>
+    <p><b>Parameter tumbukan</b> (<i>impact parameter</i>; dalam naskah tesis disebut parameter dampak), b, adalah jarak terdekat antara pusat planet dan pusat cakram bintang di bidang langit, yaitu jarak proyeksi keduanya pada saat tengah transit, dinyatakan dalam satuan radius bintang (Winn, 2010). Nilai b = 0 berarti planet melintas tepat di tengah cakram. Makin besar b, makin dekat lintasan planet ke tepi cakram. Untuk orbit lingkaran:</p>
+    <div class="rumus" data-tex="b = \frac{a\cos i}{R_\star}" data-no="2.2"></div>
+    <p class="sumber">Sumber: Winn (2010).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="b"></span><span>parameter tumbukan, tanpa satuan (dalam satuan R⋆)</span></li>
+      <li><span class="tx" data-tex="a"></span><span>setengah sumbu panjang orbit; untuk orbit lingkaran sama dengan jari-jari orbit</span></li>
+      <li><span class="tx" data-tex="i"></span><span>inklinasi orbit, yaitu sudut antara garis normal bidang orbit dan garis pandang; i = 90° berarti orbit terlihat tepat dari samping</span></li>
+      <li><span class="tx" data-tex="R_\star"></span><span>radius bintang</span></li>
+    </ul>
+    <p>Selama transit terdapat empat <b>titik kontak</b> (Winn, 2010). Kontak I terjadi saat tepi planet mulai menyentuh tepi bintang, kontak II saat seluruh planet sudah masuk ke cakram, kontak III saat planet mulai keluar, dan kontak IV saat planet meninggalkan cakram. Tahap antara kontak I dan II disebut <i>ingress</i>, sedangkan tahap antara kontak III dan IV disebut <i>egress</i>. Transit hanya terjadi bila b &lt; 1 + k.</p>
+    <p><b>Transit grazing</b> (menyerempet) adalah transit yang cakram planetnya tidak pernah berada seluruhnya di dalam cakram bintang, karena planet hanya menyerempet tepi bintang. Kondisi ini terjadi bila</p>
+    <div class="rumus" data-tex="b > 1 - k" data-no="2.3"></div>
+    <p class="sumber">Sumber: Winn (2010); Seager &amp; Mallén-Ornelas (2003).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="b"></span><span>parameter tumbukan (Pers. 2.2)</span></li>
+      <li><span class="tx" data-tex="k"></span><span>rasio radius planet terhadap bintang (Pers. 2.1)</span></li>
+    </ul>
+    <p>Jadi transit grazing terjadi pada rentang 1 − k &lt; b &lt; 1 + k. Pada konfigurasi ini kontak II dan III tidak terjadi, kurva cahaya tidak memiliki dasar datar dan berbentuk V, dan kedalamannya lebih kecil dari k², sehingga Pers. 2.1 memberi taksiran k yang terlalu kecil (Winn, 2010). Bentuk V juga merupakan ciri khas gerhana bintang ganda, yang menjadi salah satu sumber utama <i>false positive</i> Kepler (Coughlin dkk., 2016; Thompson dkk., 2018).</p>
+
+    <h3 id="teori-3">3. Durasi transit</h3>
+    <p><b>Durasi transit</b> adalah lamanya planet berada di depan cakram bintang. Ada dua ukuran (Winn, 2010). <b>Durasi total</b> T<sub>14</sub> diukur dari kontak I sampai kontak IV, sedangkan <b>durasi penuh</b> T<sub>23</sub> diukur dari kontak II sampai kontak III, yaitu selama seluruh planet berada di dalam cakram. Durasi bergantung pada kecepatan planet di orbitnya (ditentukan oleh periode dan ukuran orbit) dan pada panjang lintasan planet di depan cakram (ditentukan oleh b dan k). Untuk orbit lingkaran:</p>
+    <div class="rumus" data-tex="T_{14} = \frac{P}{\pi}\arcsin\!\left[\frac{R_\star}{a}\,\frac{\sqrt{(1+k)^2-b^2}}{\sin i}\right]" data-no="2.4"></div>
+    <p class="sumber">Sumber: Winn (2010); Seager &amp; Mallén-Ornelas (2003).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="T_{14}"></span><span>durasi total transit, dari kontak I sampai IV (jam atau hari)</span></li>
+      <li><span class="tx" data-tex="P"></span><span>periode orbit, yaitu waktu yang diperlukan planet untuk satu kali mengelilingi bintang</span></li>
+      <li><span class="tx" data-tex="R_\star/a"></span><span>kebalikan jarak orbit ternormalisasi</span></li>
+      <li><span class="tx" data-tex="k,\ b,\ i"></span><span>rasio radius, parameter tumbukan, dan inklinasi (bagian 1 dan 2)</span></li>
+    </ul>
+    <p>Rumus T<sub>23</sub> sama dengan Pers. 2.4, tetapi (1 + k) diganti dengan (1 − k). Pada sistem yang mengalami transit umumnya a ≫ R⋆ dan sin i ≈ 1, sehingga arcsin x ≈ x dan Pers. 2.4 menyederhana menjadi</p>
+    <div class="rumus" data-tex="T_{14} \approx \frac{P}{\pi}\,\frac{R_\star}{a}\sqrt{(1+k)^2-b^2}" data-no="2.5"></div>
+    <p class="sumber">Sumber: Seager &amp; Mallén-Ornelas (2003); Winn (2010).</p>
+
+    <h3 id="teori-4">4. Limb darkening</h3>
+    <p><b>Limb darkening</b> (penggelapan tepi) adalah gejala cakram bintang tampak lebih redup di tepi daripada di pusatnya. Penyebabnya, garis pandang ke arah tepi cakram menembus atmosfer bintang secara miring, sehingga cahaya yang kita terima berasal dari lapisan yang lebih tinggi dan lebih dingin (Winn, 2010). Akibatnya dasar kurva cahaya transit tidak datar, melainkan melengkung seperti huruf U. Intensitas di setiap titik cakram dimodelkan dengan hukum kuadratik:</p>
+    <div class="rumus" data-tex="\begin{gathered} \frac{I(\mu)}{I(1)} = 1 - u_1(1-\mu) - u_2(1-\mu)^2 \\[4pt] \mu=\sqrt{1-r^2} \end{gathered}"></div>
+    <p class="sumber">Sumber: Winn (2010), Pers. 24; Mandel &amp; Agol (2002). Koefisien katalog KOI dihitung dari tabel Claret &amp; Bloemen (2011) untuk pita Kepler.</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="I(\mu)"></span><span>intensitas spesifik (kecerlangan per satuan luas) permukaan bintang di posisi μ</span></li>
+      <li><span class="tx" data-tex="I(1)"></span><span>intensitas di pusat cakram</span></li>
+      <li><span class="tx" data-tex="\mu"></span><span>kosinus sudut antara garis pandang dan garis normal permukaan bintang; μ = 1 di pusat cakram, μ = 0 di tepi</span></li>
+      <li><span class="tx" data-tex="r"></span><span>jarak dari pusat cakram dalam satuan R⋆; r = 0 di pusat, r = 1 di tepi</span></li>
+      <li><span class="tx" data-tex="u_1,\ u_2"></span><span>koefisien limb darkening kuadratik; nilainya bergantung pada suhu, gravitasi permukaan, dan komposisi bintang serta pita panjang gelombang pengamatan (Claret &amp; Bloemen, 2011)</span></li>
+    </ul>
+    <p>Fluks yang teramati saat planet berada pada jarak proyeksi z diperoleh dengan menjumlahkan cahaya seluruh cakram, lalu mengurangkan bagian yang tertutup planet. Mandel dan Agol (2002) menurunkan bentuk analitiknya. Aplikasi ini menghitungnya secara numerik dengan membagi cakram menjadi ratusan cincin tipis:</p>
+    <div class="rumus" data-tex="F(z) = 1 - \frac{\displaystyle\int_0^1 I(r)\,2\alpha(r;z,k)\,r\,dr}{\pi\left(1-\frac{u_1}{3}-\frac{u_2}{6}\right)}"></div>
+    <p class="sumber">Sumber: formulasi integral cakram mengikuti Mandel &amp; Agol (2002); validasi numerik terhadap <code>batman</code> (Kreidberg, 2015).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="F(z)"></span><span>fluks ternormalisasi yang teramati; bernilai 1 di luar transit</span></li>
+      <li><span class="tx" data-tex="z"></span><span>jarak proyeksi pusat planet ke pusat bintang dalam satuan R⋆; pada tengah transit z = b</span></li>
+      <li><span class="tx" data-tex="I(r)"></span><span>intensitas cincin berjari-jari r, dalam satuan I(1)</span></li>
+      <li><span class="tx" data-tex="2\alpha(r;z,k)"></span><span>sudut busur (radian) dari cincin berjari-jari r yang tertutup planet</span></li>
+      <li><span class="tx" data-tex="\pi\left(1-\tfrac{u_1}{3}-\tfrac{u_2}{6}\right)"></span><span>fluks total cakram bintang menurut hukum kuadratik (dalam satuan I(1))</span></li>
+    </ul>
+    <p>Selisih terbesar hasil aplikasi ini terhadap pustaka <code>batman</code> (Kreidberg, 2015) adalah 2,36 ppm pada 20 kasus uji. Koefisien u<sub>1</sub>, u<sub>2</sub> otomatis diperkirakan dari T<sub>eff</sub> dan log g melalui regresi polinomial (dibuat untuk aplikasi ini) pada kolom koi_ldm_coeff katalog KOI untuk 9.180 bintang. Nilai katalog itu sendiri berasal dari tabel Claret dan Bloemen (2011).</p>
+
+    <h3 id="teori-5">5. Densitas bintang dari kurva cahaya</h3>
+    <p><b>Hukum Kepler III</b> menyatakan bahwa kuadrat periode orbit sebanding dengan pangkat tiga setengah sumbu panjangnya: P² = 4π²a³/[G(M⋆ + M<sub>p</sub>)]. Bila massa planet diabaikan terhadap massa bintang dan massa bintang ditulis melalui <b>densitas rata-rata</b> ρ⋆ = 3M⋆/(4πR⋆³), ukuran orbit relatif a/R⋆ hanya bergantung pada densitas bintang dan periode (Seager &amp; Mallén-Ornelas, 2003):</p>
+    <div class="rumus" data-tex="\frac{a}{R_\star} = \left(\frac{G\rho_\star P^2}{3\pi}\right)^{1/3}" data-no="2.6"></div>
+    <p class="sumber">Sumber: Seager &amp; Mallén-Ornelas (2003), dari hukum Kepler III.</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="a/R_\star"></span><span>jarak orbit ternormalisasi, yaitu setengah sumbu panjang dalam satuan radius bintang</span></li>
+      <li><span class="tx" data-tex="G"></span><span>konstanta gravitasi, 6,674 × 10⁻¹¹ m³ kg⁻¹ s⁻²</span></li>
+      <li><span class="tx" data-tex="\rho_\star"></span><span>densitas rata-rata bintang (kg/m³)</span></li>
+      <li><span class="tx" data-tex="P"></span><span>periode orbit (dalam detik bila memakai satuan SI)</span></li>
+      <li><span class="tx" data-tex="M_\star,\ M_p"></span><span>massa bintang dan massa planet</span></li>
+    </ul>
+    <p>Kebalikannya, bila a/R⋆ diukur dari bentuk kurva cahaya (kedalaman, durasi, dan lama <i>ingress</i>/<i>egress</i>), densitas bintang dapat dihitung tanpa mengetahui massa dan radius bintang secara terpisah (Seager &amp; Mallén-Ornelas, 2003):</p>
+    <div class="rumus" data-tex="\rho_{\star,\mathrm{tr}} = \frac{3\pi}{GP^2}\left(\frac{a}{R_\star}\right)^3" data-no="2.7"></div>
+    <p class="sumber">Sumber: Seager &amp; Mallén-Ornelas (2003).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="\rho_{\star,\mathrm{tr}}"></span><span>densitas bintang yang ditaksir dari kurva cahaya transit</span></li>
+      <li><span class="tx" data-tex="G,\ P,\ a/R_\star"></span><span>seperti pada Pers. 2.6</span></li>
+    </ul>
+    <p>Sebagai pembanding, densitas Matahari ρ⊙ ≈ 1,41 g/cm³ (dari massa dan radius nominal IAU; Prša dkk., 2016). Densitas yang tidak wajar untuk jenis bintangnya adalah salah satu tanda <i>false positive</i>, misalnya bila sinyal sebenarnya berasal dari bintang lain (Seager &amp; Mallén-Ornelas, 2003).</p>
+    <p>Seager dan Mallén-Ornelas (2003) juga menunjukkan bahwa k, b, a/R⋆, dan ρ⋆ dapat dipecahkan langsung dari empat besaran yang dibaca pada kurva cahaya berbentuk trapesium (tanpa limb darkening). Cara ini disebut <b>inversi analitik</b> dan dipakai di Lab Analisis. Parameter tumbukan, misalnya, diperoleh dari</p>
+    <div class="rumus" data-tex="\begin{gathered} b^2 = \frac{(1-\sqrt{\Delta F})^2 - q\,(1+\sqrt{\Delta F})^2}{1-q} \\[6pt] q = \frac{\sin^2(\pi t_F/P)}{\sin^2(\pi t_T/P)} \end{gathered}"></div>
+    <p class="sumber">Sumber: Seager &amp; Mallén-Ornelas (2003).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="\Delta F"></span><span>kedalaman transit yang terbaca pada kurva cahaya (sama dengan δ)</span></li>
+      <li><span class="tx" data-tex="t_T"></span><span>durasi total, dari kontak I sampai IV (sama dengan T₁₄)</span></li>
+      <li><span class="tx" data-tex="t_F"></span><span>durasi bagian datar, dari kontak II sampai III (sama dengan T₂₃)</span></li>
+      <li><span class="tx" data-tex="P"></span><span>periode orbit</span></li>
+      <li><span class="tx" data-tex="q"></span><span>besaran bantu, rasio kuadrat sinus kedua durasi; dipisah agar rumus b² ringkas</span></li>
+    </ul>
+
+    <h3 id="teori-6">6. Peluang transit, suhu kesetimbangan, dan fluks insolasi</h3>
+    <p><b>Peluang transit</b> adalah peluang geometris bahwa orbit sebuah planet, dengan orientasi acak, cukup sejajar dengan garis pandang sehingga transitnya dapat teramati (Winn, 2010). Untuk orbit lingkaran:</p>
+    <div class="rumus" data-tex="p_{\mathrm{tr}} \approx \frac{R_\star}{a} \propto P^{-2/3}" data-no="2.9"></div>
+    <p class="sumber">Sumber: Winn (2010).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="p_{\mathrm{tr}}"></span><span>peluang transit, antara 0 dan 1</span></li>
+      <li><span class="tx" data-tex="R_\star/a"></span><span>kebalikan jarak orbit ternormalisasi</span></li>
+      <li><span class="tx" data-tex="\propto P^{-2/3}"></span><span>berbanding lurus dengan P pangkat −2/3 untuk densitas bintang tetap (dari Pers. 2.6); planet berperiode panjang lebih jarang mengalami transit</span></li>
+    </ul>
+    <p>Untuk planet seperti Bumi di sekitar bintang seperti Matahari, p<sub>tr</sub> ≈ 0,47%.</p>
+    <p><b>Suhu kesetimbangan</b> adalah suhu yang dimiliki planet bila energi yang diserapnya dari bintang sama dengan energi yang dipancarkannya sebagai benda hitam, dengan anggapan panas tersebar merata ke seluruh permukaan (sisi siang dan malam) dan tanpa efek rumah kaca. Asumsi ini sama dengan yang dipakai kolom koi_teq katalog KOI (NASA Exoplanet Archive):</p>
+    <div class="rumus" data-tex="T_{\mathrm{eq}} = T_{\mathrm{eff}}(1-A_B)^{1/4}\left(\frac{R_\star}{2a}\right)^{1/2}" data-no="2.11"></div>
+    <p class="sumber">Sumber: keseimbangan radiasi benda hitam dengan panas merata siang–malam dan albedo Bond 0,3, sesuai asumsi kolom koi_teq (NASA Exoplanet Archive, dokumentasi tabel KOI).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="T_{\mathrm{eq}}"></span><span>suhu kesetimbangan planet (K)</span></li>
+      <li><span class="tx" data-tex="T_{\mathrm{eff}}"></span><span>suhu efektif bintang (K), yaitu suhu benda hitam yang memancarkan daya per satuan luas sama dengan bintang</span></li>
+      <li><span class="tx" data-tex="A_B"></span><span>albedo Bond, fraksi seluruh energi datang yang dipantulkan planet ke luar angkasa</span></li>
+      <li><span class="tx" data-tex="R_\star,\ a"></span><span>radius bintang dan setengah sumbu panjang orbit (satuan sama)</span></li>
+    </ul>
+    <p><b>Fluks insolasi</b> adalah daya radiasi bintang yang diterima per satuan luas pada jarak orbit planet, dinyatakan relatif terhadap yang diterima Bumi dari Matahari, S⊕ ≈ 1.361 W/m² (nilai nominal IAU; Prša dkk., 2016):</p>
+    <div class="rumus" data-tex="\frac{S}{S_\oplus} = \left(\frac{R_\star}{R_\odot}\right)^2\left(\frac{T_{\mathrm{eff}}}{T_\odot}\right)^4\left(\frac{1\,\mathrm{AU}}{a}\right)^2" data-no="2.12"></div>
+    <p class="sumber">Sumber: Thompson dkk. (2018), Pers. 9; T⊙ = 5.772 K (Prša dkk., 2016).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="S/S_\oplus"></span><span>fluks insolasi relatif terhadap Bumi (Bumi = 1)</span></li>
+      <li><span class="tx" data-tex="T_\odot"></span><span>suhu efektif Matahari, 5.772 K (nilai nominal IAU)</span></li>
+      <li><span class="tx" data-tex="1\,\mathrm{AU}"></span><span>satuan astronomi, 1,496 × 10¹¹ m, kira-kira jarak rata-rata Bumi–Matahari</span></li>
+      <li><span class="tx" data-tex="R_\star/R_\odot,\ T_{\mathrm{eff}},\ a"></span><span>radius bintang (dalam R⊙), suhu efektif bintang, dan setengah sumbu panjang orbit</span></li>
+    </ul>
+    <p>Simulator memakai albedo Bond A<sub>B</sub> = 0,3, sama dengan katalog KOI (NASA Exoplanet Archive). Thompson dkk. (2018) memakai T⊙ = 5.777 K, sedangkan aplikasi ini memakai nilai nominal IAU 5.772 K; selisihnya kurang dari 0,4% pada S.</p>
+
+    <h3 id="teori-7">7. Deteksi: rasio sinyal terhadap derau</h3>
+    <p><b>Rasio sinyal terhadap derau</b> (SNR, <i>signal-to-noise ratio</i>) mengukur seberapa jelas sinyal transit menonjol dari fluktuasi acak kecerlangan bintang. Makin besar SNR, makin kecil peluang bahwa sinyal itu hanya kebetulan dari derau. Derau fotometri Kepler dinyatakan sebagai <b>CDPP</b> (<i>Combined Differential Photometric Precision</i>), yaitu derau efektif kecerlangan bintang bila dirata-ratakan pada skala waktu tertentu, misalnya 6,5 jam (Christiansen dkk., 2012). Pendekatan orde pertamanya:</p>
+    <div class="rumus" data-tex="\mathrm{SNR} \approx \frac{\delta}{\mathrm{CDPP}_{6{,}5\,\mathrm{j}}}\sqrt{\frac{T_{14}}{6{,}5\ \mathrm{jam}}}\sqrt{N_{\mathrm{tr}}}"></div>
+    <p class="sumber">Sumber: pendekatan orde pertama; definisi CDPP dari Christiansen dkk. (2012); ambang 7,1σ dari Jenkins dkk. (2010).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="\mathrm{SNR}"></span><span>rasio sinyal terhadap derau, dinyatakan dalam satuan σ (simpangan baku derau)</span></li>
+      <li><span class="tx" data-tex="\delta"></span><span>kedalaman transit (ppm)</span></li>
+      <li><span class="tx" data-tex="\mathrm{CDPP}_{6{,}5\,\mathrm{j}}"></span><span>derau fotometri pada skala 6,5 jam (ppm); bintang terang sekitar 20–40 ppm, bintang redup lebih dari 100 ppm</span></li>
+      <li><span class="tx" data-tex="T_{14}"></span><span>durasi transit; faktor akarnya muncul karena derau rata-rata mengecil sebanding akar banyaknya data yang dirata-ratakan</span></li>
+      <li><span class="tx" data-tex="N_{\mathrm{tr}}"></span><span>jumlah transit yang teramati selama misi (sekitar 4 tahun, siklus kerja 90%)</span></li>
+    </ul>
+    <p>Kepler menetapkan ambang 7,1σ agar jumlah deteksi palsu akibat derau tetap kecil (Jenkins dkk., 2010). Pada Bab 4 tesis, <code>koi_model_snr</code> adalah salah satu fitur paling berpengaruh menurut SHAP, dan kandidat dengan SNR &lt; 10 lebih sering masuk grey zone.</p>
+
+    <h3 id="teori-grey">8. Grey zone: ketika model tidak sepakat</h3>
+    <p><b>Grey zone</b> adalah kelompok kandidat yang statusnya diperdebatkan oleh model-model klasifikasi: sebagian model menyebutnya planet, sebagian lagi menolak. Model dengan kinerja agregat yang hampir sama (misalnya ROC-AUC setara) tetap bisa memberi prediksi berbeda untuk satu objek yang sama. Gejala ini disebut <i>predictive multiplicity</i> (Marx dkk., 2020). Mykuliak dan Vovk (2027) memanfaatkannya dalam kerangka IMDA (<i>Inter-Model Disagreement Analysis</i>): setiap model memberi satu suara, lalu kandidat yang suaranya terbelah disebut grey zone. Tesis ini mengadaptasi definisi tersebut untuk empat model terkalibrasi:</p>
+    <div class="rumus" data-tex="\begin{gathered} V(\mathbf{x};\tau) = \sum_{m=1}^{4} \mathbf{1}\!\left[s_m(\mathbf{x}) \ge \tau\right] \\[4pt] \mathcal{G}(\tau) = \{\mathbf{x} \in \mathcal{C} : V(\mathbf{x};\tau) = 2\} \end{gathered}" data-no="2.35"></div>
+    <p class="sumber">Sumber: Mykuliak &amp; Vovk (2027), diadaptasi dari lima model menjadi empat model (Bab 2 tesis, Subbab 2.2.16).</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="V(\mathbf{x};\tau)"></span><span>jumlah suara “planet” untuk kandidat <b>x</b>, antara 0 dan 4</span></li>
+      <li><span class="tx" data-tex="s_m(\mathbf{x})"></span><span>skor terkalibrasi model ke-m (Random Forest, XGBoost, Logistic Regression, Support Vector Machine)</span></li>
+      <li><span class="tx" data-tex="\mathbf{1}[\cdot]"></span><span>fungsi indikator: bernilai 1 bila syarat di dalam kurung benar, 0 bila salah</span></li>
+      <li><span class="tx" data-tex="\tau"></span><span>ambang suara; tesis memakai τ = 0,5 (variasi 0,40–0,60 sebagai uji sensitivitas)</span></li>
+      <li><span class="tx" data-tex="\mathcal{C}"></span><span>himpunan kandidat berstatus CANDIDATE (1.977 KOI)</span></li>
+      <li><span class="tx" data-tex="\mathcal{G}(\tau)"></span><span>grey zone primer, yaitu kandidat dengan suara terbelah 2 lawan 2</span></li>
+    </ul>
+    <p>Jumlah suara V menentukan kelompok yang diwarnai di Peta KOI: V = 4 konsensus positif (A+), V = 0 konsensus negatif (A−), V = 2 grey zone primer, dan V = 1 atau 3 berarti tiga model lawan satu.</p>
+    <p><b>Hasil Bab 4.</b> Dari 1.977 kandidat, 612 (31,0%) berada di grey zone primer. Sebanyak 541 di antaranya (88,4%) berpola sama: Logistic Regression dan SVM menyebutnya planet, sedangkan Random Forest dan XGBoost menolak. Jadi ketidaksepakatan terjadi antara keluarga model pohon dan keluarga model mulus, bukan acak. Grey zone juga menumpuk pada sinyal lemah dan planet kecil. Laju grey zone pada SNR &lt; 10 adalah 50,0%, dibanding 20,1% di luarnya (rasio laju 2,48). Pada radius &lt; 2 R⊕ lajunya 41,1%, dibanding 18,7% (rasio laju 2,20).</p>
+    <p>Kandidat belum punya label kebenaran (<i>ground truth</i>). Karena itu grey zone adalah diagnostik perilaku model, bukan pernyataan tentang status astrofisis kandidat (Mykuliak &amp; Vovk, 2027). Untuk melihat alasan tiap model pada satu kandidat, buka <a href="#" data-ke-tab="peta">tab Peta KOI &amp; ML</a> dan klik penanda belah ketupat (◆).</p>
+
+    <h3 id="teori-batasan">9. Batasan model</h3>
+    <p><b>Batasan model</b> adalah asumsi penyederhanaan yang membuat sebuah model dapat dihitung, sekaligus wilayah tempat hasilnya masih dapat dipercaya. Makalah fisika transit lazim menuliskan asumsinya secara eksplisit. Contohnya, rumus inversi Seager dan Mallén-Ornelas (2003) mensyaratkan orbit lingkaran, massa planet yang jauh lebih kecil daripada massa bintang, planet yang gelap, cahaya yang hanya berasal dari satu bintang, dan dasar transit yang datar. Bagian ini mendaftar asumsi aplikasi, akibatnya bila asumsi itu tidak dipenuhi, dan cara analisis riset menanganinya. Singkatnya, aplikasi ini adalah alat untuk memahami konsep, bukan alat untuk menurunkan parameter planet dari data riset.</p>
+
+    <p class="sub-batasan"><b>A. Model fisika transit</b> (tab Simulator dan Lab Analisis)</p>
+    <p><b>1. Orbit lingkaran (e = 0).</b> Pada orbit eksentrik (lonjong), kecepatan planet saat transit berbeda dari kecepatan pada orbit lingkaran, sehingga durasi transit berubah. Bila kurva cahayanya dicocokkan dengan model orbit lingkaran, densitas bintang yang diperoleh ikut bergeser. Gejala ini disebut <b>efek fotoeksentrik</b> (Dawson &amp; Johnson, 2012).</p>
+    <div class="rumus" data-tex="\begin{gathered} \frac{T_{\mathrm{eks}}}{T_{\mathrm{ling}}} \approx \frac{\sqrt{1-e^2}}{1+e\sin\omega} \\[6pt] \rho_{\mathrm{ling}} = g^{3}\,\rho_\star \\[6pt] g = \frac{1+e\sin\omega}{\sqrt{1-e^2}} \end{gathered}"></div>
+    <p class="sumber">Sumber: Winn (2010), Pers. 16; Dawson &amp; Johnson (2012), Pers. 4 dan 6.</p>
+    <p class="ket-simbol">Keterangan simbol:</p>
+    <ul class="simbol">
+      <li><span class="tx" data-tex="e"></span><span>eksentrisitas orbit; 0 berarti lingkaran, mendekati 1 berarti sangat lonjong</span></li>
+      <li><span class="tx" data-tex="\omega"></span><span>argumen periapsis, sudut letak titik orbit terdekat ke bintang diukur dari bidang langit; ω = 90° berarti transit terjadi tepat di titik terdekat</span></li>
+      <li><span class="tx" data-tex="T_{\mathrm{eks}},\ T_{\mathrm{ling}}"></span><span>durasi transit pada orbit eksentrik dan pada orbit lingkaran dengan periode yang sama</span></li>
+      <li><span class="tx" data-tex="g"></span><span>rasio kecepatan planet saat transit terhadap kecepatannya bila orbitnya lingkaran</span></li>
+      <li><span class="tx" data-tex="\rho_{\mathrm{ling}},\ \rho_\star"></span><span>densitas bintang hasil cocokan model orbit lingkaran, dan densitas bintang sebenarnya</span></li>
+    </ul>
+    <p>Karena g dipangkatkan tiga, eksentrisitas sedang pun berpengaruh besar. Untuk e = 0,3 dan ω = 90°, g = 1,36 sehingga ρ<sub>ling</sub> ≈ 2,5 ρ<sub>⋆</sub>. Dalam riset, e dan ω ikut dicocokkan, atau densitas bintang dari spektroskopi dipakai sebagai pembanding (Dawson &amp; Johnson, 2012).</p>
+    <p><b>2. Planet berupa bola gelap yang buram.</b> Model Mandel dan Agol (2002) memperlakukan planet sebagai bola gelap tak tembus cahaya, dan aplikasi ini mengikutinya: tanpa atmosfer, cincin, atau bentuk pepat. Akibatnya, aplikasi tidak menampilkan okultasi (gerhana sekunder, saat planet berada di belakang bintang) ataupun perubahan cahaya planet sepanjang orbit (kurva fase), yang pada planet panas dapat teramati (Winn, 2010).</p>
+    <p><b>3. Satu planet, tanpa bulan, dengan periode tetap.</b> Planet lain dalam sistem yang sama mengganggu orbit, sehingga transit tidak lagi tepat periodik. Pergeseran ini disebut TTV (<i>transit timing variation</i>, variasi waktu transit) dan dapat dipakai untuk menemukan planet lain (Agol dkk., 2005). Dalam riset, waktu tengah tiap transit diukur dulu sebelum data dilipat.</p>
+    <p><b>4. Bintang bulat yang simetris, tanpa bintik.</b> Kecerlangan cakram bintang mengikuti hukum limb darkening kuadratik, dengan u<sub>1</sub> dan u<sub>2</sub> dari regresi pada katalog KOI (galat rms 0,05 dan 0,04), bukan dari tabel model atmosfer bintang (Claret &amp; Bloemen, 2011). Bintik dan fakula (daerah lebih terang) tidak dimodelkan. Bintik yang tidak tertutup planet mengubah kedalaman transit, sehingga radius dan densitas planet bisa salah, terutama pada bintang katai M (Rackham dkk., 2018).</p>
+    <p><b>5. Cahaya hanya dari satu bintang.</b> Bila ada bintang lain yang tidak terpisah dalam satu piksel, cahayanya menambah fluks total sehingga transit tampak lebih dangkal. Seager dan Mallén-Ornelas (2003) menyebut asumsi ini sebagai satu-satunya yang berpeluang besar keliru. Bila semua KOI dianggap bintang tunggal, radius planet rata-rata teremehkan dengan faktor sekitar 1,5 (Ciardi dkk., 2015).</p>
+    <p><b>6. Radius bintang dianggap pasti.</b> Radius planet dihitung sebagai R<sub>p</sub> = 109,2 k R<sub>⋆</sub> (Pers. 2.10), sehingga galat R<sub>⋆</sub> langsung merambat ke R<sub>p</sub> dengan persentase yang sama. Dengan paralaks Gaia DR2, presisi median radius bintang Kepler menjadi sekitar 8%, membaik 4–5 kali dari perkiraan sebelumnya (Berger dkk., 2018).</p>
+
+    <p class="sub-batasan"><b>B. Data sintetis dan deteksi</b> (tab Simulator)</p>
+    <p><b>7. Model sesaat, tanpa perataan waktu paparan.</b> Setiap titik data Kepler kadens panjang adalah rata-rata cahaya selama 29,4 menit. Perataan ini membuat bagian masuk dan keluar transit tampak lebih landai. Bila tidak dikoreksi, parameter hasil cocokan menjadi keliru, terutama densitas bintang yang sistematis terlalu kecil (Kipping, 2010). Aplikasi membangkitkan data dari model sesaat. Dalam riset, model dihitung pada beberapa titik di dalam tiap selang paparan lalu dirata-ratakan.</p>
+    <p><b>8. Derau putih Gaussian.</b> Derau tiap titik dianggap acak, saling bebas, dan berdistribusi normal, sehingga derau rata-rata bin mengecil sebanding 1/√N. Derau nyata sering berkorelasi dalam waktu (derau merah) akibat aktivitas bintang dan sistematika instrumen. Derau merah tidak mengecil secepat itu, sehingga ambang deteksi sebenarnya bisa jauh lebih tinggi daripada perkiraan derau putih (Pont dkk., 2006).</p>
+    <p><b>9. SNR orde pertama dengan jumlah transit ideal.</b> SNR pada bagian 7 adalah pendekatan orde pertama, dan jumlah transit N<sub>tr</sub> = ⌊1.460 × 0,9 / P⌋ mengabaikan letak celah data yang sebenarnya. <i>Pipeline</i> Kepler mencari transit dengan filter tercocok (<i>matched filter</i>) pada data yang derau berkorelasinya sudah diperhitungkan (Jenkins dkk., 2010). Jadi SNR aplikasi cocok untuk memahami ketergantungan pada kedalaman, durasi, dan jumlah transit, bukan untuk memastikan apakah sebuah planet tertentu terdeteksi.</p>
+
+    <p class="sub-batasan"><b>C. Pencocokan model</b> (tab Lab Analisis)</p>
+    <p><b>10. Sebagian parameter dianggap diketahui, tanpa ketidakpastian.</b> Hanya k, b, dan a/R<sub>⋆</sub> yang dicari; periode, waktu tengah transit, u<sub>1</sub>, dan u<sub>2</sub> diambil dari nilai benar. Nelder–Mead hanya menemukan satu titik terbaik, dan peta Δχ² adalah irisan pada k terbaik. Dalam riset, semua parameter dicocokkan bersamaan, lalu sebaran ketidakpastiannya diturunkan dengan MCMC (<i>Markov Chain Monte Carlo</i>), misalnya dengan pustaka <code>emcee</code> (Foreman-Mackey dkk., 2013).</p>
+
+    <p class="sub-batasan"><b>D. Skor model dan SHAP</b> (tab Peta KOI &amp; ML)</p>
+    <p><b>11. Skor tetap dari Bab 4, bukan validasi planet.</b> Skor berasal dari model kanonik Bab 4 (10 fitur, pembobotan kelas) yang dilatih pada label CONFIRMED dan FALSE POSITIVE katalog unduhan 2 Desember 2026. Aplikasi tidak melatih ulang model, dan label katalog dapat berubah. Validasi statistik sebuah planet memerlukan peluang positif palsu yang dihitung dari skenario astrofisis (misalnya biner gerhana di latar belakang) beserta peluang awal tiap skenario. Kandidat dianggap tervalidasi bila peluang positif palsunya di bawah 1% (Morton dkk., 2016). Keluaran model <i>machine learning</i> baru dapat dipakai untuk validasi setelah dikalibrasi dan digabung dengan peluang awal tersebut (Armstrong dkk., 2021).</p>
+    <p><b>12. SHAP menjelaskan model, bukan sebab fisis.</b> Bila fitur saling bergantung, atribusi SHAP dapat menyesatkan karena sumbangan bisa terbagi atau berpindah antarfitur yang berkorelasi (Aas dkk., 2021). Bab 4 tesis menemukan bahwa <code>koi_teq</code> adalah fungsi deterministik eksak dari <code>koi_period</code>, <code>koi_steff</code>, <code>koi_srad</code>, dan <code>koi_slogg</code> (R² = 1), sehingga sumbangan suhu kesetimbangan tidak dapat dipisahkan bersih dari keempat fitur itu. SHAP juga dihitung pada model sebelum kalibrasi, dan Support Vector Machine tidak memiliki atribusi.</p>
+    <p><b>13. Grey zone bergantung pada pilihan model dan ambang.</b> Keanggotaan grey zone ditentukan oleh empat model yang dipakai dan ambang τ = 0,5. Model atau ambang lain akan menghasilkan himpunan yang berbeda. Karena kandidat belum punya label kebenaran, grey zone adalah diagnostik perilaku model (bagian 8).</p>
+    <p>Notebook Colab pasangan aplikasi ini memuat ringkasan yang sama pada bagian 9.</p>
+
+    <h3 id="teori-rujukan">Rujukan</h3>
+    <ul class="catatan rujukan">
+      <li>Aas, K., Jullum, M., &amp; Løland, A. (2021). Explaining individual predictions when features are dependent: More accurate approximations to Shapley values. <i>Artificial Intelligence</i>, 298, 103502. https://doi.org/10.1016/j.artint.2021.103502</li>
+      <li>Agol, E., Steffen, J., Sari, R., &amp; Clarkson, W. (2005). On detecting terrestrial planets with timing of giant planet transits. <i>Monthly Notices of the Royal Astronomical Society</i>, 359(2), 567–579. https://doi.org/10.1111/j.1365-2966.2005.08922.x</li>
+      <li>Armstrong, D. J., Gamper, J., &amp; Damoulas, T. (2021). Exoplanet validation with machine learning: 50 new validated Kepler planets. <i>Monthly Notices of the Royal Astronomical Society</i>, 504(4), 5327–5344. https://doi.org/10.1093/mnras/staa2498</li>
+      <li>Avni, Y. (1976). Energy spectra of X-ray clusters of galaxies. <i>The Astrophysical Journal</i>, 210, 642–646. https://doi.org/10.1086/154870</li>
+      <li>Berger, T. A., Huber, D., Gaidos, E., &amp; van Saders, J. L. (2018). Revised radii of Kepler stars and planets using Gaia Data Release 2. <i>The Astrophysical Journal</i>, 866(2), 99. https://doi.org/10.3847/1538-4357/aada83</li>
+      <li>Borucki, W. J., dkk. (2010). Kepler planet-detection mission: Introduction and first results. <i>Science</i>, 327(5968), 977–980. https://doi.org/10.1126/science.1185402</li>
+      <li>Breiman, L. (2001). Random forests. <i>Machine Learning</i>, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324</li>
+      <li>Chen, T., &amp; Guestrin, C. (2016). XGBoost: A scalable tree boosting system. <i>Proc. 22nd ACM SIGKDD</i>, 785–794. https://doi.org/10.1145/2939672.2939785</li>
+      <li>Christiansen, J. L., dkk. (2012). The derivation, properties, and value of Kepler's Combined Differential Photometric Precision. <i>PASP</i>, 124, 1279–1287. https://doi.org/10.1086/668847</li>
+      <li>Ciardi, D. R., Beichman, C. A., Horch, E. P., &amp; Howell, S. B. (2015). Understanding the effects of stellar multiplicity on the derived planet radii from transit surveys: Implications for Kepler, K2, and TESS. <i>The Astrophysical Journal</i>, 805(1), 16. https://doi.org/10.1088/0004-637X/805/1/16</li>
+      <li>Claret, A., &amp; Bloemen, S. (2011). Gravity and limb-darkening coefficients for the Kepler, CoRoT, Spitzer, uvby, UBVRIJHK, and Sloan photometric systems. <i>Astronomy &amp; Astrophysics</i>, 529, A75. https://doi.org/10.1051/0004-6361/201116451</li>
+      <li>Coughlin, J. L., dkk. (2016). Planetary candidates observed by Kepler. VII. The first fully uniform catalog based on the entire 48-month data set (Q1–Q17 DR24). <i>ApJS</i>, 224(1), 12. https://doi.org/10.3847/0067-0049/224/1/12</li>
+      <li>Dawson, R. I., &amp; Johnson, J. A. (2012). The photoeccentric effect and proto-hot Jupiters. I. Measuring photometric eccentricities of individual transiting planets. <i>The Astrophysical Journal</i>, 756(2), 122. https://doi.org/10.1088/0004-637X/756/2/122</li>
+      <li>Foreman-Mackey, D., Hogg, D. W., Lang, D., &amp; Goodman, J. (2013). emcee: The MCMC hammer. <i>PASP</i>, 125(925), 306–312. https://doi.org/10.1086/670067</li>
+      <li>Jenkins, J. M., dkk. (2010). Overview of the Kepler science processing pipeline. <i>The Astrophysical Journal Letters</i>, 713(2), L87–L91. https://doi.org/10.1088/2041-8205/713/2/L87</li>
+      <li>Kipping, D. M. (2010). Binning is sinning: Morphological light-curve distortions due to finite integration time. <i>Monthly Notices of the Royal Astronomical Society</i>, 408(3), 1758–1769. https://doi.org/10.1111/j.1365-2966.2010.17242.x</li>
+      <li>Kreidberg, L. (2015). batman: BAsic Transit Model cAlculatioN in Python. <i>PASP</i>, 127, 1161–1165. https://doi.org/10.1086/683602</li>
+      <li>Lecavelier des Etangs, A., &amp; Lissauer, J. J. (2022). The IAU working definition of an exoplanet. <i>New Astronomy Reviews</i>, 94, 101641. https://doi.org/10.1016/j.newar.2022.101641</li>
+      <li>Lundberg, S. M., &amp; Lee, S.-I. (2017). A unified approach to interpreting model predictions. <i>Advances in Neural Information Processing Systems</i>, 30, 4765–4774.</li>
+      <li>Mandel, K., &amp; Agol, E. (2002). Analytic light curves for planetary transit searches. <i>The Astrophysical Journal Letters</i>, 580(2), L171–L175. https://doi.org/10.1086/345520</li>
+      <li>Marx, C. T., du Pin Calmon, F., &amp; Ustun, B. (2020). Predictive multiplicity in classification. <i>Proceedings of the 37th International Conference on Machine Learning</i>, PMLR 119, 6765–6774.</li>
+      <li>Mayor, M., &amp; Queloz, D. (1995). A Jupiter-mass companion to a solar-type star. <i>Nature</i>, 378, 355–359. https://doi.org/10.1038/378355a0</li>
+      <li>Morton, T. D., dkk. (2016). False positive probabilities for all Kepler Objects of Interest: 1284 newly validated planets and 428 likely false positives. <i>The Astrophysical Journal</i>, 822(2), 86. https://doi.org/10.3847/0004-637X/822/2/86</li>
+      <li>Murray, C. D., &amp; Dermott, S. F. (1999). <i>Solar system dynamics</i>. Cambridge University Press. https://doi.org/10.1017/CBO9781139174817</li>
+      <li>Mykuliak, A., &amp; Vovk, A. (2027). Inter-model disagreement in Kepler exoplanet classification: A leakage-aware benchmark. <i>Astronomy and Computing</i>, 58, 101206. https://doi.org/10.1016/j.ascom.2026.101206</li>
+      <li>NASA Exoplanet Archive. (2026). <i>Kepler Objects of Interest cumulative table</i> dan dokumentasi kolomnya [Data set, diakses 2 Desember 2026]. https://doi.org/10.26133/NEA4</li>
+      <li>NASA Jet Propulsion Laboratory. (2025, September). <i>NASA's tally of planets outside our solar system reaches 6,000</i>. https://www.jpl.nasa.gov/news/nasas-tally-of-planets-outside-our-solar-system-reaches-6000/</li>
+      <li>Nelder, J. A., &amp; Mead, R. (1965). A simplex method for function minimization. <i>The Computer Journal</i>, 7(4), 308–313. https://doi.org/10.1093/comjnl/7.4.308</li>
+      <li>Pont, F., Zucker, S., &amp; Queloz, D. (2006). The effect of red noise on planetary transit detection. <i>Monthly Notices of the Royal Astronomical Society</i>, 373(1), 231–242. https://doi.org/10.1111/j.1365-2966.2006.11012.x</li>
+      <li>Prša, A., dkk. (2016). Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3. <i>The Astronomical Journal</i>, 152(2), 41. https://doi.org/10.3847/0004-6256/152/2/41</li>
+      <li>Rackham, B. V., Apai, D., &amp; Giampapa, M. S. (2018). The transit light source effect: False spectral features and incorrect densities for M-dwarf transiting planets. <i>The Astrophysical Journal</i>, 853(2), 122. https://doi.org/10.3847/1538-4357/aaa08c</li>
+      <li>Seager, S., &amp; Mallén-Ornelas, G. (2003). A unique solution of planet and star parameters from an extrasolar planet transit light curve. <i>The Astrophysical Journal</i>, 585(2), 1038–1055. https://doi.org/10.1086/346105</li>
+      <li>Thompson, S. E., dkk. (2018). Planetary candidates observed by Kepler. VIII. A fully automated catalog with measured completeness and reliability based on data release 25. <i>ApJS</i>, 235(2), 38. https://doi.org/10.3847/1538-4365/aab4f9</li>
+      <li>Winn, J. N. (2010). Transits and occultations. Dalam S. Seager (Ed.), <i>Exoplanets</i> (hlm. 55–77). University of Arizona Press.</li>
+      <li>Wolszczan, A., &amp; Frail, D. A. (1992). A planetary system around the millisecond pulsar PSR1257+12. <i>Nature</i>, 355, 145–147. https://doi.org/10.1038/355145a0</li>
+      <li>Wong, B. (2011). Points of view: Color blindness. <i>Nature Methods</i>, 8(6), 441. https://doi.org/10.1038/nmeth.1618</li>
+    </ul>
+  </div>
+</div>
+</section>
+</main>
+<footer>
+  <p class="pembuat">Dikembangkan oleh <b>Muhamad Ruslanudin</b> · Magister Fisika, FMIPA Universitas Padjadjaran</p>
+  <p>Virtual Lab: Eksoplanet versi 2.15 · © 2026 · <a href="https://github.com/ruslanudin/vlab-eksoplanet" target="_blank" rel="noopener">Kode di GitHub</a> (lisensi MIT) · Data: NASA Exoplanet Archive · p5.js (LGPL-2.1), KaTeX (MIT)</p>
+  <p class="kutip">Cara mengutip: Ruslanudin, M. (2026). <i>Virtual Lab: Eksoplanet</i> (Versi 2.15) [Aplikasi web]. Universitas Padjadjaran. https://ruslanudin.github.io/vlab-eksoplanet/</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/p5.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/fisika.js"></script>
+<script src="js/data_tertanam.js"></script>
+<script src="js/app.js"></script>
+<script src="js/sketsa.js"></script>
+<script src="js/analisis.js"></script>
+<script src="js/peta.js"></script>
+<script src="js/dapur.js"></script>
+</body>
+</html>

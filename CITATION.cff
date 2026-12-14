@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Jika Anda memakai aplikasi ini, mohon kutip seperti di bawah. / If you use this software, please cite it as below."
+title: "Virtual Lab: Eksoplanet"
+abstract: "Laboratorium virtual kurva cahaya transit eksoplanet: simulator geometri transit, data berderau ala Kepler, pencocokan model, peta 9.564 KOI Kepler dengan skor empat model machine learning dan atribusi SHAP, serta notebook Google Colab. Luaran pendukung tesis Magister Fisika, FMIPA Universitas Padjadjaran."
+type: software
+authors:
+  - family-names: "Ruslanudin"
+    given-names: "Muhamad"
+    affiliation: "Program Studi Magister Fisika, FMIPA Universitas Padjadjaran"
+version: "2.15"
+date-released: "2026-12-14"
+license: MIT
+repository-code: "https://github.com/ruslanudin/vlab-eksoplanet"
+url: "https://ruslanudin.github.io/vlab-eksoplanet/"
+keywords:
+  - exoplanet
+  - transit light curve
+  - Kepler
+  - virtual laboratory
+  - SHAP
+  - physics education
