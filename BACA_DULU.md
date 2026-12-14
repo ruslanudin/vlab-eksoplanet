@@ -1,4 +1,4 @@
-# Virtual Lab: Eksoplanet — versi 2.15.2 (14 Des 2026)
+# Virtual Lab: Eksoplanet — versi 2.16 (14 Des 2026)
 
 **Pembuat:** Muhamad Ruslanudin, Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. © 2026, kode berlisensi MIT (lihat `LICENSE`).
 
@@ -6,6 +6,9 @@
 
 **Pengungkapan penggunaan AI:** Kode aplikasi dikembangkan dengan bantuan asisten AI (Claude, Anthropic); seluruh isi telah diperiksa dan menjadi tanggung jawab penulis.
 
+
+Perubahan 2.16 (pratinjau tautan):
+- Saat alamat situs dibagikan di WhatsApp, Telegram, Facebook, LinkedIn, atau X, kini muncul kartu pratinjau berisi judul, deskripsi, dan gambar 1200×630 (`og.jpg`, 81 KB; meta Open Graph dan Twitter Card di index.html). Gambar dibuat dari `alat/kartu_bagikan.html` (kurva cahaya dihitung dengan `js/fisika.js`) lalu dipotret dengan Playwright.
 
 Perubahan 2.15.2 (perbaikan):
 - Suntingan kaki halaman oleh penulis langsung di GitHub (lisensi p5.js dan KaTeX tidak lagi ditulis di kaki halaman; tetap tercantum di BACA_DULU dan folder vendor/) tidak tampil karena VERSI di sw.js belum dinaikkan, sehingga peramban terus memakai salinan lama. VERSI dinaikkan; titik pemisah sisa di akhir baris dihapus. Catatan: setiap mengubah berkas, naikkan juga VERSI di sw.js.

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- Sumber gambar pratinjau tautan (og.png, 1200×630). Dirender dengan Playwright: lihat BACA_DULU. -->
+<html lang="id"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(../vendor/font/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:JBM;src:url(../vendor/font/jetbrains-mono-latin-500-normal.woff2) format("woff2")}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{font-family:Inter,sans-serif;color:#eef1fb;background:radial-gradient(900px 600px at 82% 40%,rgba(255,181,71,.16),transparent 60%),radial-gradient(700px 500px at 0% 0%,rgba(86,180,233,.14),transparent 60%),#060914;position:relative}
+canvas{position:absolute;inset:0}
+.teks{position:absolute;left:72px;top:70px;width:560px}
+.merek{display:flex;align-items:center;gap:18px}
+.merek img{width:72px;height:72px;border-radius:16px}
+.pra{font-size:26px;font-weight:600;color:#ffd38a;letter-spacing:.03em;margin:0}
+h1{margin:0;font-size:84px;line-height:1;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#fff 0%,#ffd38a 60%,#ffb547 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.slogan{font-size:27px;line-height:1.4;color:#d3d9f0;margin:34px 0 0}
+.chip{display:flex;gap:10px;margin-top:38px;flex-wrap:wrap}
+#x{} .chip span{font-family:JBM,monospace;font-size:17px;color:#ffd38a;border:1.5px solid rgba(255,211,138,.35);border-radius:999px;padding:7px 13px;background:rgba(255,255,255,.04)}
+.url{position:absolute;left:72px;bottom:44px;font-size:22px;color:#97a3c7}
+.url b{color:#eef1fb;font-weight:600}
+</style></head><body>
+<canvas id="k" width="1200" height="630"></canvas>
+<div class="teks">
+  <div class="merek"><img src="../ikon/ikon-192.png" alt=""><div><p class="pra">Virtual Lab</p><h1>Eksoplanet</h1></div></div>
+  <p class="slogan">Simulasi dan analisis kurva cahaya transit planet luar surya, dari geometri transit sampai <i>machine learning</i> pada 9.564 objek Kepler.</p>
+  <div class="chip"><span>Simulator</span><span>Lab Analisis</span><span>Peta KOI &amp; ML</span><span>Python</span></div>
+</div>
+<div class="url"><b>ruslanudin.github.io/vlab-eksoplanet</b> · Magister Fisika FMIPA Unpad</div>
+<script src="../js/fisika.js"></script>
+<script>
+document.fonts.ready.then(gambar);function gambar(){
+var c=document.getElementById('k').getContext('2d');
+// bintang latar
+var s=7;function acak(){s=(s*48271)%2147483647;return s/2147483647}
+for(var i=0;i<260;i++){c.fillStyle='rgba(255,255,255,'+(0.15+0.6*acak())+')';c.beginPath();c.arc(acak()*1200,acak()*630,acak()*1.3+.2,0,7);c.fill()}
+// bintang induk dengan limb darkening
+var X=930,Y=225,R=150,u1=.45,u2=.2,warna=Fisika.warnaTampilan?Fisika.warnaTampilan(5600):[255,214,160];
+var g=c.createRadialGradient(X,Y,R*.9,X,Y,R*1.9);g.addColorStop(0,'rgba(255,190,110,.35)');g.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=g;c.beginPath();c.arc(X,Y,R*1.9,0,7);c.fill();
+for(var r=R;r>0;r-=1){var mu=Math.sqrt(1-(r/R)*(r/R)),I=1-u1*(1-mu)-u2*(1-mu)*(1-mu);
+  var w=Array.isArray(warna)?warna:[warna.r,warna.g,warna.b];c.fillStyle='rgb('+Math.round(w[0]*I)+','+Math.round(w[1]*I)+','+Math.round(w[2]*I*.92)+')';c.beginPath();c.arc(X,Y,r,0,7);c.fill()}
+// planet melintas (b = 0,3)
+c.fillStyle='#05070f';c.beginPath();c.arc(X-40,Y+R*.3,R*.12,0,7);c.fill();
+c.strokeStyle='rgba(86,180,233,.6)';c.setLineDash([6,7]);c.lineWidth=1.5;c.beginPath();c.moveTo(X-R*1.6,Y+R*.3);c.lineTo(X+R*1.6,Y+R*.3);c.stroke();c.setLineDash([]);
+// kurva cahaya
+var p={k:.12,b:.3,aR:15,P:10,u1:u1,u2:u2},kv=Fisika.kurvaCahaya(p,400,4.2);
+var x0=840,x1=1145,ya=445,yb=545,fmin=Math.min.apply(null,kv.f);
+c.fillStyle='rgba(13,18,38,.75)';c.strokeStyle='rgba(130,150,220,.25)';c.lineWidth=1;c.beginPath();c.roundRect(x0-20,ya-50,x1-x0+40,yb-ya+74,16);c.fill();c.stroke();
+s=11;for(var j=0;j<kv.t.length;j+=4){var xx=x0+(kv.t[j]+4.2)/8.4*(x1-x0),ff=kv.f[j]+(acak()-.5)*.0035;c.fillStyle='rgba(180,195,255,.45)';c.fillRect(xx-1.5,ya+(1-ff)/(1-fmin)*(yb-ya)*.9-1.5,3,3)}
+c.strokeStyle='#ffb547';c.lineWidth=4;c.shadowColor='#ffb547';c.shadowBlur=12;c.beginPath();
+kv.t.forEach(function(t,j){var xx=x0+(t+4.2)/8.4*(x1-x0),yy=ya+(1-kv.f[j])/(1-fmin)*(yb-ya)*.9;j?c.lineTo(xx,yy):c.moveTo(xx,yy)});c.stroke();c.shadowBlur=0;
+c.fillStyle='#97a3c7';c.font='500 17px Inter';c.fillText('kurva cahaya transit',x0,ya-24);
+}
+</script></body></html>
