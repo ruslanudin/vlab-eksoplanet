@@ -4,7 +4,7 @@ Laboratorium virtual kurva cahaya transit eksoplanet: simulator geometri transit
 
 **Buka aplikasi:** https://ruslanudin.github.io/vlab-eksoplanet/
 
-[![Buka di Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ruslanudin/vlab-eksoplanet/blob/main/Toolkit_Transit_Colab.ipynb)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25200670.svg)](https://doi.org/10.5281/zenodo.25200670) [![Buka di Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ruslanudin/vlab-eksoplanet/blob/main/Toolkit_Transit_Colab.ipynb)
 
 Luaran pendukung tesis Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. Ditujukan untuk guru SMA dan peserta Olimpiade Astronomi.
 
@@ -14,7 +14,7 @@ Luaran pendukung tesis Program Studi Magister Fisika, FMIPA Universitas Padjadja
 
 ## Cara mengutip
 
-Ruslanudin, M. (2026). *Virtual Lab: Eksoplanet* (Versi 2.15) [Aplikasi web]. Universitas Padjadjaran. https://ruslanudin.github.io/vlab-eksoplanet/
+Ruslanudin, M. (2026). *Virtual Lab: Eksoplanet* (Versi 2.15) [Aplikasi web]. Universitas Padjadjaran. https://doi.org/10.5281/zenodo.25200670
 
 ## Pengungkapan penggunaan AI
 

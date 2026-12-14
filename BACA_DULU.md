@@ -1,11 +1,14 @@
-# Virtual Lab: Eksoplanet — versi 2.15 (14 Des 2026)
+# Virtual Lab: Eksoplanet — versi 2.15.1 (14 Des 2026)
 
 **Pembuat:** Muhamad Ruslanudin, Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. © 2026, kode berlisensi MIT (lihat `LICENSE`).
 
-**Cara mengutip:** Ruslanudin, M. (2026). *Virtual Lab: Eksoplanet* (Versi 2.15) [Aplikasi web]. Universitas Padjadjaran. https://ruslanudin.github.io/vlab-eksoplanet/
+**Cara mengutip:** Ruslanudin, M. (2026). *Virtual Lab: Eksoplanet* (Versi 2.15) [Aplikasi web]. Universitas Padjadjaran. https://doi.org/10.5281/zenodo.25200670
 
 **Pengungkapan penggunaan AI:** Kode aplikasi dikembangkan dengan bantuan asisten AI (Claude, Anthropic); seluruh isi telah diperiksa dan menjadi tanggung jawab penulis.
 
+
+Perubahan 2.15.1 (DOI):
+- DOI Zenodo rilis v2.15: https://doi.org/10.5281/zenodo.25200670. Dipasang di cara mengutip (kaki halaman, README, BACA_DULU), lencana DOI di README, dan kolom doi di CITATION.cff. Aplikasi tidak berubah; kutipan tetap merujuk Versi 2.15 yang diarsipkan Zenodo.
 
 Perubahan 2.15 (pengungkapan AI):
 - Kalimat pengungkapan penggunaan asisten AI ditambahkan di BACA_DULU dan README (permintaan pengguna). Repo GitHub dibuat ulang dengan riwayat komit atas nama penulis.
