@@ -1,7 +1,7 @@
 {
   "name": "Virtual Lab: Eksoplanet",
   "short_name": "Eksoplanet",
-  "description": "Toolkit interaktif kurva cahaya transit eksoplanet untuk guru SMA dan peserta Olimpiade Astronomi.",
+  "description": "Laboratorium virtual kurva cahaya transit eksoplanet: simulator, Lab Analisis, peta 9.564 KOI Kepler dengan machine learning, Tantangan, dan Python di peramban. Jalan tanpa internet.",
   "lang": "id",
   "start_url": "./index.html",
   "scope": "./",
@@ -9,7 +9,39 @@
   "background_color": "#0b1020",
   "theme_color": "#0b1020",
   "icons": [
-    {"src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "ikon/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "ikon/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "education",
+    "science"
+  ],
+  "orientation": "any",
+  "screenshots": [
+    {
+      "src": "ikon/layar-hp.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Simulator transit di HP"
+    },
+    {
+      "src": "ikon/layar-lebar.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Simulator transit di laptop"
+    }
   ]
 }

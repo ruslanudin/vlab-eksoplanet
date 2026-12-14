@@ -280,3 +280,34 @@ body.terang .lencana-k{color:var(--teks)!important}
 }
 
 body.terang .panel.visual .status{background:rgba(255,255,255,.92)}
+/* ---------- Ajakan memasang aplikasi (HP) ---------- */
+.pasang-latar{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,5,12,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);transition:background .3s,backdrop-filter .3s}
+.pasang-latar.buka{background:rgba(3,5,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pasang-lembar{width:100%;max-width:520px;box-sizing:border-box;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:10px 20px 20px;border-radius:24px;
+  background:linear-gradient(180deg,rgba(30,38,72,.98),rgba(12,16,34,.98));border:1px solid rgba(255,211,138,.22);
+  box-shadow:0 -10px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset,0 1px 0 rgba(255,255,255,.08) inset;
+  transform:translateY(110%);transition:transform .38s cubic-bezier(.2,.9,.25,1.05)}
+.pasang-latar.buka .pasang-lembar{transform:none}
+.pasang-pegangan{width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin:0 auto 14px}
+.pasang-kepala{display:flex;gap:14px;align-items:center}
+.pasang-kepala img{border-radius:15px;box-shadow:0 6px 24px rgba(255,181,71,.35);flex:none}
+.pasang-pra{margin:0;font-size:.8125rem;font-weight:600;letter-spacing:.04em;color:var(--emas2)}
+.pasang-kepala h2{margin:0;font-size:1.22rem;line-height:1.25;color:var(--teks)}
+.pasang-meta{margin:3px 0 0;font-size:.8125rem;color:var(--redup)}
+.pasang-manfaat{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.pasang-manfaat li{position:relative;padding-left:30px;font-size:.9rem;line-height:1.4}
+.pasang-manfaat li::before{content:"";position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;background:rgba(61,220,151,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%233ddc97' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.pasang-manfaat b{display:block;color:var(--teks);font-weight:650}
+.pasang-manfaat span{color:var(--redup);font-size:.8125rem}
+.pasang-langkah{margin:16px 0 0;padding:12px 14px;list-style:none;counter-reset:l;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--garis);display:grid;gap:10px}
+.pasang-langkah li{counter-increment:l;display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--teks)}
+.pasang-langkah li::before{content:counter(l);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:var(--emas);color:#1d1300}
+.pasang-ikon{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(86,180,233,.15);color:#56b4e9}
+.pasang-tombol{display:grid;grid-template-columns:1fr;gap:8px;margin-top:18px}
+.pasang-tombol button{min-height:48px;font-size:1rem;border-radius:14px;justify-content:center;text-align:center;width:100%}
+.pasang-tombol button:not(.utama){background:transparent;border-color:transparent;color:var(--redup)}
+@media (prefers-reduced-motion:reduce){.pasang-lembar,.pasang-latar{transition:none}}
+body.terang .pasang-lembar{background:linear-gradient(180deg,#ffffff,#f3f5fb);border-color:rgba(184,106,0,.25);box-shadow:0 -10px 50px rgba(20,30,70,.25)}
+body.terang .pasang-ikon{background:rgba(0,114,178,.1);color:#0072b2}
+body.terang .pasang-langkah{background:#eef1f7}
+body.terang .pasang-tombol button:not(.utama){background:transparent}

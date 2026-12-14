@@ -314,6 +314,7 @@
     window.dispatchEvent(new Event("resize"));
   };
   var timerToast;
+  App.toast = function (t) { toast(t); };
   function toast(teks) {
     var el = document.getElementById("toast");
     el.textContent = teks; el.classList.add("tampil");

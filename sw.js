@@ -1,7 +1,7 @@
 /* sw.js — service worker: menyimpan aplikasi agar bisa dibuka offline. */
-var VERSI = "labangkasa-v2.16-2026-12-14";
+var VERSI = "labangkasa-v2.17-2026-12-14";
 var CANGKANG = ["./", "index.html", "css/gaya.css", "vendor/p5.min.js", "js/fisika.js", "js/data_tertanam.js",
-  "js/app.js", "js/sketsa.js", "js/analisis.js", "js/peta.js", "js/dapur.js", "js/data_koi.js",
+  "js/app.js", "js/sketsa.js", "js/analisis.js", "js/peta.js", "js/dapur.js", "js/pasang.js", "js/data_koi.js",
   "vendor/katex/katex.min.js", "vendor/katex/katex.min.css",
   "vendor/font/inter-latin-wght-normal.woff2", "vendor/font/inter-latin-ext-wght-normal.woff2",
   "vendor/font/jetbrains-mono-latin-400-normal.woff2", "vendor/font/jetbrains-mono-latin-500-normal.woff2",

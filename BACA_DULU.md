@@ -1,4 +1,4 @@
-# Virtual Lab: Eksoplanet — versi 2.16 (14 Des 2026)
+# Virtual Lab: Eksoplanet — versi 2.17 (15 Des 2026)
 
 **Pembuat:** Muhamad Ruslanudin, Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. © 2026, kode berlisensi MIT (lihat `LICENSE`).
 
@@ -6,6 +6,10 @@
 
 **Pengungkapan penggunaan AI:** Kode aplikasi dikembangkan dengan bantuan asisten AI (Claude, Anthropic); seluruh isi telah diperiksa dan menjadi tanggung jawab penulis.
 
+
+Perubahan 2.17 (ajakan memasang di HP):
+- Saat pertama dibuka di HP muncul lembar ajakan "Pasang Eksoplanet di HP Anda" (`js/pasang.js`): Android/Chrome memakai dialog pasang bawaan peramban (tombol "Pasang sekarang"); iPhone/iPad Safari menampilkan 2 langkah "Bagikan → Tambah ke Layar Utama"; peramban HP lain menampilkan langkah lewat menu. Tidak muncul di laptop, bila sudah terpasang, atau 7 hari setelah ditutup. Bisa ditutup dengan "Nanti saja", Esc, atau mengetuk latar; axe bersih di tema gelap dan terang. Uji tampilan: tambahkan `?uji-pasang=android`, `ios`, atau `manual` di alamat.
+- manifest.json dilengkapi deskripsi, kategori, dan 2 tangkapan layar (HP dan laptop) sehingga dialog pasang Chrome Android tampil lebih kaya.
 
 Perubahan 2.16 (pratinjau tautan):
 - Saat alamat situs dibagikan di WhatsApp, Telegram, Facebook, LinkedIn, atau X, kini muncul kartu pratinjau berisi judul, deskripsi, dan gambar 1200×630 (`og.jpg`, 81 KB; meta Open Graph dan Twitter Card di index.html). Gambar dibuat dari `alat/kartu_bagikan.html` (kurva cahaya dihitung dengan `js/fisika.js`) lalu dipotret dengan Playwright.
