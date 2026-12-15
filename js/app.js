@@ -393,24 +393,30 @@
     var a = document.createElement("a"); a.href = url; a.download = nama;
     document.body.appendChild(a); a.click(); a.remove();
   }
+  // Kutipan yang ikut ke setiap ekspor (Concept DOI: semua versi, selalu ke versi terbaru)
+  App.VERSI = "2.18"; App.DOI = "https://doi.org/10.5281/zenodo.25200669";
+  App.KUTIPAN = "Ruslanudin, M. (2026). Virtual Lab: Eksoplanet [Perangkat lunak]. Universitas Padjadjaran; Zenodo. " + App.DOI;
   document.getElementById("tbl-png").onclick = function () {
     var c = document.querySelector("#kanvas-kurva canvas"); if (!c) return;
     // salin ke kanvas baru dengan judul parameter agar gambar bisa langsung dipakai di slide
-    var pad = 34 * (c.width / c.clientWidth || 1), k = document.createElement("canvas");
-    k.width = c.width; k.height = c.height + pad;
+    var pad = 34 * (c.width / c.clientWidth || 1), padB = 26 * (c.width / c.clientWidth || 1), k = document.createElement("canvas");
+    k.width = c.width; k.height = c.height + pad + padB;
     var x = k.getContext("2d"), skala = c.width / (c.clientWidth || c.width);
     x.fillStyle = App.WARNA.latar; x.fillRect(0, 0, k.width, k.height);
     x.drawImage(c, 0, pad);
     x.fillStyle = App.WARNA.teks; x.font = (12 * skala) + "px Inter, sans-serif"; x.textBaseline = "middle";
     x.fillText("Virtual Lab: Eksoplanet · k = " + fmt(S.k, 4) + ", b = " + fmt(S.b, 3) + ", a/R⋆ = " + fmt(S.aR, 2) + ", P = " + fmt(S.P, 3) +
       " hari, u₁ = " + fmt(S.u1, 3) + ", u₂ = " + fmt(S.u2, 3) + ", CDPP = " + fmt(S.cdpp, 0) + " ppm", 14 * skala, pad / 2);
+    x.font = (10.5 * skala) + "px Inter, sans-serif"; x.globalAlpha = 0.85;
+    x.fillText("Dibuat dengan Virtual Lab: Eksoplanet (Ruslanudin, 2026) · " + App.DOI, 14 * skala, pad + c.height + padB / 2); x.globalAlpha = 1;
     try { unduh(k.toDataURL("image/png"), namaBerkas("png")); toast("Gambar kurva cahaya diunduh"); }
     catch (err) { toast("Unduhan tidak didukung di peramban ini"); }
   };
   document.getElementById("tbl-csv").onclick = function () {
     var kv = App.kurvaSekarang && App.kurvaSekarang(), o = App.observasiSekarang && App.observasiSekarang(), pb = App.pembandingSekarang && App.pembandingSekarang();
     if (!kv) return;
-    var baris = ["# Virtual Lab: Eksoplanet - ekspor kurva cahaya",
+    var baris = ["# Virtual Lab: Eksoplanet versi " + App.VERSI + " - ekspor kurva cahaya, " + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC",
+      "# Cara mengutip: " + App.KUTIPAN,
       "# k=" + S.k + "; b=" + S.b + "; aR=" + S.aR + "; P_hari=" + S.P + "; u1=" + S.u1 + "; u2=" + S.u2 + "; Teff_K=" + S.Teff + "; Rs_Rsun=" + S.Rs + "; CDPP_ppm=" + S.cdpp + "; hari_pengamatan=" + S.hariAmat,
       "# t_jam = waktu dari tengah transit; fluks ternormalisasi (1 = di luar transit); sigma = simpangan baku",
       "jenis,t_jam,fluks,sigma"];

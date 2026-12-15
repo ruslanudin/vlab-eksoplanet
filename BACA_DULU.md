@@ -1,11 +1,15 @@
-# Virtual Lab: Eksoplanet — versi 2.17.1 (16 Des 2026)
+# Virtual Lab: Eksoplanet — versi 2.18 (16 Des 2026)
 
 **Pembuat:** Muhamad Ruslanudin, Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. © 2026, kode berlisensi MIT (lihat `LICENSE`).
 
-**Cara mengutip:** Ruslanudin, M. (2026). *Virtual Lab: Eksoplanet* (Versi 2.15) [Aplikasi web]. Universitas Padjadjaran. https://doi.org/10.5281/zenodo.25200670
+**Cara mengutip:** Ruslanudin, M. (2026). *Virtual Lab: Eksoplanet* [Perangkat lunak]. Universitas Padjadjaran; Zenodo. https://doi.org/10.5281/zenodo.25200669 (Concept DOI, mewakili semua versi; DOI versi 2.15: https://doi.org/10.5281/zenodo.25200670)
 
 **Pengungkapan penggunaan AI:** Kode aplikasi dikembangkan dengan bantuan asisten AI (Claude, Anthropic); seluruh isi telah diperiksa dan menjadi tanggung jawab penulis.
 
+
+Perubahan 2.18 (Concept DOI dan kutipan di ekspor):
+- Cara mengutip di kaki halaman, README, BACA_DULU, dan CITATION.cff kini memakai Concept DOI https://doi.org/10.5281/zenodo.25200669 yang mewakili semua versi dan selalu mengarah ke versi terbaru, sehingga tidak perlu diganti saat ada release baru.
+- Ekspor PNG memuat baris kutipan dan DOI di bagian bawah gambar; ekspor CSV memuat baris keterangan versi aplikasi, waktu ekspor, cara mengutip, dan DOI (berawalan #, sehingga data tetap terbaca Excel, pandas, dan numpy).
 
 Perubahan 2.17.1 (perbaikan galat):
 - Galat tombol Bandingkan (dilaporkan pengguna): setelah parameter diubah, sumbu grafik menyesuaikan diri dengan kurva model yang baru, sehingga kurva oranye tampak tetap dan kurva pembanding yang tampak berubah. Kini, selama ada pembanding, sumbu waktu dan sumbu fluks memakai rentang gabungan kedua kurva, sehingga kurva pembanding diam dan kurva model yang bergerak.

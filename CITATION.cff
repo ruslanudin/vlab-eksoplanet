@@ -7,9 +7,9 @@ authors:
   - family-names: "Ruslanudin"
     given-names: "Muhamad"
     affiliation: "Program Studi Magister Fisika, FMIPA Universitas Padjadjaran"
-version: "2.15"
+version: "2.18"
 date-released: "2026-12-14"
-doi: "10.5281/zenodo.25200670"
+doi: "10.5281/zenodo.25200669"
 license: MIT
 repository-code: "https://github.com/ruslanudin/vlab-eksoplanet"
 url: "https://ruslanudin.github.io/vlab-eksoplanet/"
