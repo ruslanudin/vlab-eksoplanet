@@ -6,6 +6,7 @@ type: software
 authors:
   - family-names: "Ruslanudin"
     given-names: "Muhamad"
+    orcid: "https://orcid.org/0009-0006-1156-8306"
     affiliation: "Program Studi Magister Fisika, FMIPA Universitas Padjadjaran"
 version: "2.18"
 date-released: "2026-12-14"

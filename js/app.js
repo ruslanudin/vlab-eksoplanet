@@ -394,7 +394,7 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
   // Kutipan yang ikut ke setiap ekspor (Concept DOI: semua versi, selalu ke versi terbaru)
-  App.VERSI = "2.18"; App.DOI = "https://doi.org/10.5281/zenodo.25200669";
+  App.VERSI = "2.18.1"; App.DOI = "https://doi.org/10.5281/zenodo.25200669";
   App.KUTIPAN = "Ruslanudin, M. (2026). Virtual Lab: Eksoplanet [Perangkat lunak]. Universitas Padjadjaran; Zenodo. " + App.DOI;
   document.getElementById("tbl-png").onclick = function () {
     var c = document.querySelector("#kanvas-kurva canvas"); if (!c) return;

@@ -193,6 +193,8 @@ pre#keluaran{background:#04060f;border:1px solid var(--garis);border-radius:12px
 footer{color:var(--sangat-redup);font-size:.8rem;text-align:center;padding:28px 16px 32px;border-top:1px solid var(--garis);margin-top:24px;line-height:1.6}
 footer p{margin:2px auto;max-width:96ch}
 footer .pembuat{color:var(--teks);font-size:.95rem;margin-bottom:6px}
+footer .pembuat a.nama-orcid{text-decoration:none}
+footer .pembuat a.nama-orcid:hover b{text-decoration:underline}
 footer .pembuat b{color:var(--emas);font-weight:600}
 footer .kutip{margin-top:10px;padding-top:10px;border-top:1px solid var(--garis);font-style:normal}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--emas);color:#1d1300;padding:9px 18px;border-radius:999px;font-weight:650;opacity:0;transition:all .3s;pointer-events:none;z-index:50;box-shadow:var(--bayang)}

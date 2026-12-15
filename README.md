@@ -6,7 +6,7 @@ Laboratorium virtual kurva cahaya transit eksoplanet: simulator geometri transit
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25200669.svg)](https://doi.org/10.5281/zenodo.25200669) [![Buka di Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ruslanudin/vlab-eksoplanet/blob/main/Toolkit_Transit_Colab.ipynb)
 
-Luaran pendukung tesis Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. Ditujukan untuk guru SMA dan peserta Olimpiade Astronomi.
+Pengembang: Muhamad Ruslanudin ([ORCID 0009-0006-1156-8306](https://orcid.org/0009-0006-1156-8306)). Luaran pendukung tesis Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. Ditujukan untuk guru SMA dan peserta Olimpiade Astronomi.
 
 - Panduan lengkap, daftar berkas, catatan perubahan, dan hasil uji: [BACA_DULU.md](BACA_DULU.md)
 - Notebook Google Colab: [Toolkit_Transit_Colab.ipynb](Toolkit_Transit_Colab.ipynb) (data untuk bagian 7 ada di folder `data/`)

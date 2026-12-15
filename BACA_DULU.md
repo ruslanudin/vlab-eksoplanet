@@ -1,11 +1,14 @@
-# Virtual Lab: Eksoplanet — versi 2.18 (16 Des 2026)
+# Virtual Lab: Eksoplanet — versi 2.18.1 (16 Des 2026)
 
-**Pembuat:** Muhamad Ruslanudin, Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. © 2026, kode berlisensi MIT (lihat `LICENSE`).
+**Pembuat:** Muhamad Ruslanudin (ORCID https://orcid.org/0009-0006-1156-8306), Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. © 2026, kode berlisensi MIT (lihat `LICENSE`).
 
 **Cara mengutip:** Ruslanudin, M. (2026). *Virtual Lab: Eksoplanet* [Perangkat lunak]. Universitas Padjadjaran; Zenodo. https://doi.org/10.5281/zenodo.25200669 (Concept DOI, mewakili semua versi; DOI versi 2.15: https://doi.org/10.5281/zenodo.25200670)
 
 **Pengungkapan penggunaan AI:** Kode aplikasi dikembangkan dengan bantuan asisten AI (Claude, Anthropic); seluruh isi telah diperiksa dan menjadi tanggung jawab penulis.
 
+
+Perubahan 2.18.1 (ORCID):
+- ORCID iD penulis (https://orcid.org/0009-0006-1156-8306) ditambahkan di CITATION.cff (agar release berikutnya di Zenodo tertaut ke profil ORCID), README, BACA_DULU, dan nama di kaki halaman.
 
 Perubahan 2.18 (Concept DOI dan kutipan di ekspor):
 - Cara mengutip di kaki halaman, README, BACA_DULU, dan CITATION.cff kini memakai Concept DOI https://doi.org/10.5281/zenodo.25200669 yang mewakili semua versi dan selalu mengarah ke versi terbaru, sehingga tidak perlu diganti saat ada release baru.
