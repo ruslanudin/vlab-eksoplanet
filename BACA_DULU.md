@@ -1,4 +1,4 @@
-# Virtual Lab: Eksoplanet — versi 2.17 (15 Des 2026)
+# Virtual Lab: Eksoplanet — versi 2.17.1 (16 Des 2026)
 
 **Pembuat:** Muhamad Ruslanudin, Program Studi Magister Fisika, FMIPA Universitas Padjadjaran. © 2026, kode berlisensi MIT (lihat `LICENSE`).
 
@@ -6,6 +6,9 @@
 
 **Pengungkapan penggunaan AI:** Kode aplikasi dikembangkan dengan bantuan asisten AI (Claude, Anthropic); seluruh isi telah diperiksa dan menjadi tanggung jawab penulis.
 
+
+Perubahan 2.17.1 (perbaikan galat):
+- Galat tombol Bandingkan (dilaporkan pengguna): setelah parameter diubah, sumbu grafik menyesuaikan diri dengan kurva model yang baru, sehingga kurva oranye tampak tetap dan kurva pembanding yang tampak berubah. Kini, selama ada pembanding, sumbu waktu dan sumbu fluks memakai rentang gabungan kedua kurva, sehingga kurva pembanding diam dan kurva model yang bergerak.
 
 Perubahan 2.17 (ajakan memasang di HP):
 - Saat pertama dibuka di HP muncul lembar ajakan "Pasang Eksoplanet di HP Anda" (`js/pasang.js`): Android/Chrome memakai dialog pasang bawaan peramban (tombol "Pasang sekarang"); iPhone/iPad Safari menampilkan 2 langkah "Bagikan → Tambah ke Layar Utama"; peramban HP lain menampilkan langkah lewat menu. Tidak muncul di laptop, bila sudah terpasang, atau 7 hari setelah ditutup. Bisa ditutup dengan "Nanti saja", Esc, atau mengetuk latar; axe bersih di tema gelap dan terang. Uji tampilan: tambahkan `?uji-pasang=android`, `ios`, atau `manual` di alamat.

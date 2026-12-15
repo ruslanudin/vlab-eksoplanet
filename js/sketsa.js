@@ -54,7 +54,7 @@
     var semua = daftar.filter(function (d) { return d && d.t && d.t.length; });
     if (!semua.length) { p.fill(W.teks); p.noStroke(); p.textAlign(p.CENTER, p.CENTER); p.text("Belum ada data", w / 2, h / 2); return null; }
     var tmin = opsi.tmin, tmax = opsi.tmax;
-    var fmin = 1, acuan = opsi.skalaDari ? [opsi.skalaDari] : semua;
+    var fmin = 1, acuan = opsi.skalaDari ? [].concat(opsi.skalaDari) : semua;
     acuan.forEach(function (d) { for (var i = 0; i < d.f.length; i++) if (d.t[i] >= tmin && d.t[i] <= tmax) fmin = Math.min(fmin, d.f[i]); });
     var dalam = Math.max(1 - fmin, 30e-6), pita = 0;
     if (opsi.bin) pita = 3.2 * opsi.bin.s[0];
@@ -306,7 +306,9 @@
       var utama = { t: kurva.t, f: kurva.f, warna: W.kurva, label: "model", cahaya: true };
       daftar.push(utama);
       var o = obs && !obs.kosong ? obs : null;
-      var sk = App.gambarKurva(p, uk.w, uk.h, daftar, { tmin: -h, tmax: h, skalaDari: utama,
+      // Dengan pembanding, sumbu memakai gabungan kedua kurva agar skala tetap dan perubahan kurva model terlihat
+      var hs = pembanding ? Math.max(h, pembanding.setengahJam || h) : h;
+      var sk = App.gambarKurva(p, uk.w, uk.h, daftar, { tmin: -hs, tmax: hs, skalaDari: pembanding ? [utama, pembanding] : utama,
         kontak: { T14: kurva.d.T14 * 24, T23: kurva.d.T23 * 24 }, titik: o, bin: o && o.bin, residu: o ? function (t) { return F.fluksPadaJam(t, S, 150); } : null,
         labelBin: o ? "data dibin ±1σ (" + o.nTr + " transit)" : "" });
       if (!sk) return;
@@ -323,7 +325,7 @@
   tbl.onclick = function () { anim.jalan = !anim.jalan; tbl.textContent = anim.jalan ? "❚❚" : "▶"; tbl.setAttribute("aria-label", anim.jalan ? "Jeda animasi" : "Jalankan animasi"); };
   App.jedaJalan = function () { tbl.click(); };
   document.getElementById("kecepatan").oninput = function (e) { anim.kecepatan = +e.target.value; };
-  document.getElementById("tbl-bekukan").onclick = function () { pembanding = { t: kurva.t.slice(), f: kurva.f.slice() }; App.toast("Kurva disimpan sebagai pembanding"); };
+  document.getElementById("tbl-bekukan").onclick = function () { pembanding = { t: kurva.t.slice(), f: kurva.f.slice(), setengahJam: kurva.setengahJam }; App.toast("Kurva disimpan sebagai pembanding"); };
   App.hapusPembanding = function () { pembanding = null; };
   document.getElementById("tbl-hapus-banding").onclick = App.hapusPembanding;
   document.getElementById("tbl-acak").onclick = function () { bijiObs = (bijiObs * 7919 + 13) % 100003; hitungKurva(); };
